@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
 import type { Request, Response } from 'express';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
@@ -47,6 +46,14 @@ function getGeminiClient(): GoogleGenAI | null {
 // Simple in-memory cache for short TTS phrases so repeated button clicks are instant
 const ttsCache = new Map<string, string>();
 
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    service: 'read-saathi',
+    aiKeyConfigured: Boolean(getGeminiClient()),
+  });
+});
+
 app.post('/api/transcribe', async (req: Request, res: Response) => {
   try {
     const { audioBase64, mimeType, language, languageName } = req.body as {
@@ -65,7 +72,7 @@ app.post('/api/transcribe', async (req: Request, res: Response) => {
     if (!ai) {
       res.status(503).json({
         error:
-          'Server transcription requires GEMINI_API_KEY in Secrets, or type/use Demonstration Mode.',
+          'GEMINI_API_KEY is not set. Add GEMINI_API_KEY to enable AI voice transcription, or type/use Demonstration Mode.',
       });
       return;
     }
@@ -130,7 +137,7 @@ app.post('/api/tts', async (req: Request, res: Response) => {
     const ai = getGeminiClient();
     if (!ai) {
       res.status(503).json({
-        error: 'Voice synthesis fallback requires GEMINI_API_KEY in Secrets.',
+        error: 'GEMINI_API_KEY is not set. Voice synthesis fallback requires GEMINI_API_KEY.',
       });
       return;
     }
