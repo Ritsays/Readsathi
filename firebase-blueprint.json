@@ -1,0 +1,528 @@
+{
+  "entities": {
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Authenticated teacher profile, school identity, and workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "schoolName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "cityState": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "interfaceLanguage": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "defaultAssessmentLanguage": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "parentCommunicationLanguage": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "speechRate": {
+          "type": "number"
+        },
+        "pauseThresholdMs": {
+          "type": "number"
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "schoolName",
+        "role",
+        "interfaceLanguage",
+        "defaultAssessmentLanguage",
+        "parentCommunicationLanguage",
+        "theme",
+        "speechRate",
+        "pauseThresholdMs",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "A classroom managed by a teacher.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "grade": {
+          "type": "integer"
+        },
+        "section": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "academicYear": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "createdAtIso": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherId",
+        "name",
+        "grade",
+        "section",
+        "teacherName",
+        "academicYear",
+        "createdAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "A student enrolled in one of the teacher's classrooms.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "grade": {
+          "type": "integer"
+        },
+        "classId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "guardianName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "guardianPhone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAtIso": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherId",
+        "studentCode",
+        "name",
+        "grade",
+        "classId",
+        "preferredLanguage",
+        "guardianName",
+        "createdAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReadingAssessment": {
+      "title": "ReadingAssessment",
+      "description": "A recorded reading assessment with word-level alignment and fluency metrics.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "passageId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "passageTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "grade": {
+          "type": "integer"
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "originalText": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "recognizedTranscript": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "isDemoMode": {
+          "type": "boolean"
+        },
+        "hasAudioRecording": {
+          "type": "boolean"
+        },
+        "wordTokens": {
+          "type": "array"
+        },
+        "totalPassageWords": {
+          "type": "integer"
+        },
+        "correctWords": {
+          "type": "integer"
+        },
+        "skippedWords": {
+          "type": "integer"
+        },
+        "substitutedWords": {
+          "type": "integer"
+        },
+        "additionalWords": {
+          "type": "integer"
+        },
+        "uncertainWords": {
+          "type": "integer"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "cwpm": {
+          "type": "number"
+        },
+        "difficultWords": {
+          "type": "array"
+        },
+        "pronunciationReviewWords": {
+          "type": "array"
+        },
+        "acousticMetrics": {
+          "type": "object"
+        },
+        "comprehensionScore": {
+          "type": "number"
+        },
+        "comprehensionResponses": {
+          "type": "array"
+        },
+        "teacherNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "syncStatus": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherId",
+        "studentId",
+        "classId",
+        "passageId",
+        "passageTitle",
+        "grade",
+        "language",
+        "date",
+        "durationSeconds",
+        "originalText",
+        "recognizedTranscript",
+        "isDemoMode",
+        "hasAudioRecording",
+        "wordTokens",
+        "totalPassageWords",
+        "correctWords",
+        "skippedWords",
+        "substitutedWords",
+        "additionalWords",
+        "uncertainWords",
+        "accuracy",
+        "cwpm",
+        "difficultWords",
+        "pronunciationReviewWords",
+        "acousticMetrics",
+        "syncStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "A personalized student reading practice session.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "focusArea": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "targetWords": {
+          "type": "array"
+        },
+        "completedWords": {
+          "type": "array"
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "scorePercent": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherId",
+        "studentId",
+        "date",
+        "focusArea",
+        "targetWords",
+        "completedWords",
+        "durationSeconds",
+        "scorePercent",
+        "createdAt"
+      ]
+    },
+    "ParentMessage": {
+      "title": "ParentMessage",
+      "description": "A multilingual parent progress update created by the teacher.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assessmentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "messageText": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAtIso": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "sharedDemo": {
+          "type": "boolean"
+        },
+        "sharedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherId",
+        "studentId",
+        "language",
+        "messageText",
+        "createdAtIso",
+        "sharedDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherProfile" },
+      "description": "Teacher profile and school preferences isolated per authenticated UID."
+    },
+    "/teachers/{teacherId}/classes/{classId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Classrooms owned by the authenticated teacher."
+    },
+    "/teachers/{teacherId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Students enrolled in the authenticated teacher's classrooms."
+    },
+    "/teachers/{teacherId}/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/ReadingAssessment" },
+      "description": "Voice reading assessments conducted by the authenticated teacher."
+    },
+    "/teachers/{teacherId}/practiceSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PracticeSession" },
+      "description": "Practice sessions completed by the authenticated teacher's students."
+    },
+    "/teachers/{teacherId}/parentMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ParentMessage" },
+      "description": "Parent progress updates generated by the authenticated teacher."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Read Saathi",
+  "description": "AI-powered voice-first reading assessment and improvement platform for Indian primary schools. Listen. Assess. Improve.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

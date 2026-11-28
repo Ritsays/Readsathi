@@ -1,0 +1,341 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(teacherId) {
+      return isSignedIn() && request.auth.uid == teacherId;
+    }
+
+    function isVerifiedOwner(teacherId) {
+      return isOwner(teacherId) && request.auth.token.email_verified == true;
+    }
+
+    function isValidTeacherProfile(data, teacherId) {
+      return data.keys().hasAll([
+          'uid', 'name', 'email', 'schoolName', 'role',
+          'interfaceLanguage', 'defaultAssessmentLanguage', 'parentCommunicationLanguage',
+          'theme', 'speechRate', 'pauseThresholdMs', 'onboardingCompleted',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'name', 'email', 'schoolName', 'role', 'cityState', 'photoURL',
+          'interfaceLanguage', 'defaultAssessmentLanguage', 'parentCommunicationLanguage',
+          'theme', 'speechRate', 'pauseThresholdMs', 'onboardingCompleted',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == teacherId && isValidId(data.uid)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() <= 200
+        && data.schoolName is string && data.schoolName.size() >= 1 && data.schoolName.size() <= 180
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 80
+        && (!('cityState' in data) || (data.cityState is string && data.cityState.size() <= 140))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.interfaceLanguage is string && data.interfaceLanguage.size() >= 2 && data.interfaceLanguage.size() <= 16
+        && data.defaultAssessmentLanguage is string && data.defaultAssessmentLanguage.size() >= 2 && data.defaultAssessmentLanguage.size() <= 16
+        && data.parentCommunicationLanguage is string && data.parentCommunicationLanguage.size() >= 2 && data.parentCommunicationLanguage.size() <= 16
+        && data.theme in ['light', 'dark']
+        && data.speechRate is number && data.speechRate >= 0.5 && data.speechRate <= 1.5
+        && data.pauseThresholdMs is number && data.pauseThresholdMs >= 200 && data.pauseThresholdMs <= 5000
+        && data.onboardingCompleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClassroom(data, teacherId, classId) {
+      return data.keys().hasAll([
+          'id', 'teacherId', 'name', 'grade', 'section', 'teacherName',
+          'academicYear', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teacherId', 'name', 'grade', 'section', 'teacherName',
+          'academicYear', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == classId && isValidId(data.id)
+        && data.teacherId is string && data.teacherId == teacherId && isValidId(data.teacherId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.grade is int && data.grade >= 1 && data.grade <= 5
+        && data.section is string && data.section.size() >= 1 && data.section.size() <= 20
+        && data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120
+        && data.academicYear is string && data.academicYear.size() >= 1 && data.academicYear.size() <= 30
+        && data.createdAtIso is string && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data, teacherId, studentId) {
+      return data.keys().hasAll([
+          'id', 'teacherId', 'studentCode', 'name', 'grade', 'classId',
+          'preferredLanguage', 'guardianName', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teacherId', 'studentCode', 'name', 'grade', 'classId',
+          'preferredLanguage', 'guardianName', 'guardianPhone', 'notes',
+          'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == studentId && isValidId(data.id)
+        && data.teacherId is string && data.teacherId == teacherId && isValidId(data.teacherId)
+        && data.studentCode is string && data.studentCode.size() >= 1 && data.studentCode.size() <= 40
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.grade is int && data.grade >= 1 && data.grade <= 5
+        && data.classId is string && isValidId(data.classId)
+        && data.preferredLanguage is string && data.preferredLanguage.size() >= 2 && data.preferredLanguage.size() <= 16
+        && data.guardianName is string && data.guardianName.size() <= 120
+        && (!('guardianPhone' in data) || (data.guardianPhone is string && data.guardianPhone.size() <= 30))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.createdAtIso is string && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssessment(data, teacherId, assessmentId) {
+      return data.keys().hasAll([
+          'id', 'teacherId', 'studentId', 'classId', 'passageId', 'passageTitle',
+          'grade', 'language', 'date', 'durationSeconds', 'originalText',
+          'recognizedTranscript', 'isDemoMode', 'hasAudioRecording', 'wordTokens',
+          'totalPassageWords', 'correctWords', 'skippedWords', 'substitutedWords',
+          'additionalWords', 'uncertainWords', 'accuracy', 'cwpm',
+          'difficultWords', 'pronunciationReviewWords', 'acousticMetrics',
+          'syncStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teacherId', 'studentId', 'classId', 'passageId', 'passageTitle',
+          'grade', 'language', 'date', 'durationSeconds', 'originalText',
+          'recognizedTranscript', 'isDemoMode', 'hasAudioRecording', 'wordTokens',
+          'totalPassageWords', 'correctWords', 'skippedWords', 'substitutedWords',
+          'additionalWords', 'uncertainWords', 'accuracy', 'cwpm',
+          'difficultWords', 'pronunciationReviewWords', 'acousticMetrics',
+          'comprehensionScore', 'comprehensionResponses', 'teacherNotes',
+          'syncStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == assessmentId && isValidId(data.id)
+        && data.teacherId is string && data.teacherId == teacherId && isValidId(data.teacherId)
+        && data.studentId is string && isValidId(data.studentId)
+        && data.classId is string && isValidId(data.classId)
+        && data.passageId is string && data.passageId.size() >= 1 && data.passageId.size() <= 128
+        && data.passageTitle is string && data.passageTitle.size() >= 1 && data.passageTitle.size() <= 200
+        && data.grade is int && data.grade >= 1 && data.grade <= 5
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 16
+        && data.date is string && data.date.size() <= 40
+        && data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 3600
+        && data.originalText is string && data.originalText.size() <= 8000
+        && data.recognizedTranscript is string && data.recognizedTranscript.size() <= 8000
+        && data.isDemoMode is bool
+        && data.hasAudioRecording is bool
+        && data.wordTokens is list && data.wordTokens.size() <= 500
+        && data.totalPassageWords is int && data.totalPassageWords >= 0 && data.totalPassageWords <= 500
+        && data.correctWords is int && data.correctWords >= 0 && data.correctWords <= 500
+        && data.skippedWords is int && data.skippedWords >= 0 && data.skippedWords <= 500
+        && data.substitutedWords is int && data.substitutedWords >= 0 && data.substitutedWords <= 500
+        && data.additionalWords is int && data.additionalWords >= 0 && data.additionalWords <= 500
+        && data.uncertainWords is int && data.uncertainWords >= 0 && data.uncertainWords <= 500
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.cwpm is number && data.cwpm >= 0 && data.cwpm <= 400
+        && data.difficultWords is list && data.difficultWords.size() <= 100
+        && (data.difficultWords.size() == 0 || data.difficultWords[0] is string)
+        && data.pronunciationReviewWords is list && data.pronunciationReviewWords.size() <= 100
+        && (data.pronunciationReviewWords.size() == 0 || data.pronunciationReviewWords[0] is string)
+        && data.acousticMetrics is map
+        && (!('comprehensionScore' in data) || (data.comprehensionScore is number && data.comprehensionScore >= 0 && data.comprehensionScore <= 100))
+        && (!('comprehensionResponses' in data) || (data.comprehensionResponses is list && data.comprehensionResponses.size() <= 20))
+        && (!('teacherNotes' in data) || (data.teacherNotes is string && data.teacherNotes.size() <= 2000))
+        && data.syncStatus is string && data.syncStatus.size() <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeSession(data, teacherId, sessionId) {
+      return data.keys().hasAll([
+          'id', 'teacherId', 'studentId', 'date', 'focusArea',
+          'targetWords', 'completedWords', 'durationSeconds', 'scorePercent', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teacherId', 'studentId', 'date', 'focusArea',
+          'targetWords', 'completedWords', 'durationSeconds', 'scorePercent', 'createdAt'
+        ])
+        && data.id is string && data.id == sessionId && isValidId(data.id)
+        && data.teacherId is string && data.teacherId == teacherId && isValidId(data.teacherId)
+        && data.studentId is string && isValidId(data.studentId)
+        && data.date is string && data.date.size() <= 40
+        && data.focusArea is string && data.focusArea.size() <= 200
+        && data.targetWords is list && data.targetWords.size() <= 100
+        && (data.targetWords.size() == 0 || data.targetWords[0] is string)
+        && data.completedWords is list && data.completedWords.size() <= 100
+        && (data.completedWords.size() == 0 || data.completedWords[0] is string)
+        && data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 3600
+        && data.scorePercent is number && data.scorePercent >= 0 && data.scorePercent <= 100
+        && data.createdAt is timestamp;
+    }
+
+    function isValidParentMessage(data, teacherId, messageId) {
+      return data.keys().hasAll([
+          'id', 'teacherId', 'studentId', 'language', 'messageText',
+          'createdAtIso', 'sharedDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teacherId', 'studentId', 'assessmentId', 'language', 'messageText',
+          'createdAtIso', 'sharedDemo', 'sharedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == messageId && isValidId(data.id)
+        && data.teacherId is string && data.teacherId == teacherId && isValidId(data.teacherId)
+        && data.studentId is string && isValidId(data.studentId)
+        && (!('assessmentId' in data) || (data.assessmentId is string && data.assessmentId.size() <= 128))
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 16
+        && data.messageText is string && data.messageText.size() >= 1 && data.messageText.size() <= 2000
+        && data.createdAtIso is string && data.createdAtIso.size() <= 40
+        && data.sharedDemo is bool
+        && (!('sharedAt' in data) || (data.sharedAt is string && data.sharedAt.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /teachers/{teacherId} {
+      // Strictly isolate PII (email, profile) to the owner only; never allow listing teachers
+      allow get: if isValidId(teacherId) && isOwner(teacherId);
+      allow list: if false;
+      allow create: if isValidId(teacherId)
+        && isVerifiedOwner(teacherId)
+        && isValidTeacherProfile(incoming(), teacherId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(teacherId)
+        && isVerifiedOwner(teacherId)
+        && isValidTeacherProfile(incoming(), teacherId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'email', 'schoolName', 'role', 'cityState', 'photoURL',
+          'interfaceLanguage', 'defaultAssessmentLanguage', 'parentCommunicationLanguage',
+          'theme', 'speechRate', 'pauseThresholdMs', 'onboardingCompleted', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /classes/{classId} {
+        allow get: if isValidId(teacherId) && isValidId(classId) && isOwner(teacherId);
+        allow list: if isOwner(teacherId) && existing().teacherId == request.auth.uid;
+        allow create: if isValidId(teacherId) && isValidId(classId)
+          && isVerifiedOwner(teacherId)
+          && (exists(/databases/$(database)/documents/teachers/$(teacherId)) || existsAfter(/databases/$(database)/documents/teachers/$(teacherId)))
+          && isValidClassroom(incoming(), teacherId, classId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(teacherId) && isValidId(classId)
+          && isVerifiedOwner(teacherId)
+          && isValidClassroom(incoming(), teacherId, classId)
+          && incoming().id == existing().id
+          && incoming().teacherId == existing().teacherId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'grade', 'section', 'teacherName', 'academicYear', 'updatedAt'
+          ]);
+        allow delete: if isValidId(teacherId) && isValidId(classId) && isVerifiedOwner(teacherId);
+      }
+
+      match /students/{studentId} {
+        allow get: if isValidId(teacherId) && isValidId(studentId) && isOwner(teacherId);
+        allow list: if isOwner(teacherId) && existing().teacherId == request.auth.uid;
+        allow create: if isValidId(teacherId) && isValidId(studentId)
+          && isVerifiedOwner(teacherId)
+          && (exists(/databases/$(database)/documents/teachers/$(teacherId)/classes/$(incoming().classId)) || existsAfter(/databases/$(database)/documents/teachers/$(teacherId)/classes/$(incoming().classId)))
+          && isValidStudent(incoming(), teacherId, studentId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(teacherId) && isValidId(studentId)
+          && isVerifiedOwner(teacherId)
+          && isValidStudent(incoming(), teacherId, studentId)
+          && incoming().id == existing().id
+          && incoming().teacherId == existing().teacherId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'studentCode', 'name', 'grade', 'classId', 'preferredLanguage',
+            'guardianName', 'guardianPhone', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isValidId(teacherId) && isValidId(studentId) && isVerifiedOwner(teacherId);
+      }
+
+      match /assessments/{assessmentId} {
+        allow get: if isValidId(teacherId) && isValidId(assessmentId) && isOwner(teacherId);
+        allow list: if isOwner(teacherId) && existing().teacherId == request.auth.uid;
+        allow create: if isValidId(teacherId) && isValidId(assessmentId)
+          && isVerifiedOwner(teacherId)
+          && exists(/databases/$(database)/documents/teachers/$(teacherId)/students/$(incoming().studentId))
+          && isValidAssessment(incoming(), teacherId, assessmentId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(teacherId) && isValidId(assessmentId)
+          && isVerifiedOwner(teacherId)
+          && isValidAssessment(incoming(), teacherId, assessmentId)
+          && incoming().id == existing().id
+          && incoming().teacherId == existing().teacherId
+          && incoming().studentId == existing().studentId
+          && incoming().classId == existing().classId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'wordTokens', 'correctWords', 'skippedWords', 'substitutedWords',
+            'additionalWords', 'uncertainWords', 'accuracy', 'cwpm',
+            'difficultWords', 'pronunciationReviewWords', 'comprehensionScore',
+            'comprehensionResponses', 'teacherNotes', 'syncStatus', 'updatedAt'
+          ]);
+        allow delete: if isValidId(teacherId) && isValidId(assessmentId) && isVerifiedOwner(teacherId);
+      }
+
+      match /practiceSessions/{sessionId} {
+        allow get: if isValidId(teacherId) && isValidId(sessionId) && isOwner(teacherId);
+        allow list: if isOwner(teacherId) && existing().teacherId == request.auth.uid;
+        allow create: if isValidId(teacherId) && isValidId(sessionId)
+          && isVerifiedOwner(teacherId)
+          && exists(/databases/$(database)/documents/teachers/$(teacherId)/students/$(incoming().studentId))
+          && isValidPracticeSession(incoming(), teacherId, sessionId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(teacherId) && isValidId(sessionId) && isVerifiedOwner(teacherId);
+      }
+
+      match /parentMessages/{messageId} {
+        allow get: if isValidId(teacherId) && isValidId(messageId) && isOwner(teacherId);
+        allow list: if isOwner(teacherId) && existing().teacherId == request.auth.uid;
+        allow create: if isValidId(teacherId) && isValidId(messageId)
+          && isVerifiedOwner(teacherId)
+          && exists(/databases/$(database)/documents/teachers/$(teacherId)/students/$(incoming().studentId))
+          && isValidParentMessage(incoming(), teacherId, messageId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(teacherId) && isValidId(messageId)
+          && isVerifiedOwner(teacherId)
+          && isValidParentMessage(incoming(), teacherId, messageId)
+          && incoming().id == existing().id
+          && incoming().teacherId == existing().teacherId
+          && incoming().studentId == existing().studentId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'sharedDemo', 'sharedAt', 'messageText', 'updatedAt'
+          ]);
+        allow delete: if isValidId(teacherId) && isValidId(messageId) && isVerifiedOwner(teacherId);
+      }
+    }
+  }
+}
