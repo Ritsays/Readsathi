@@ -19,6 +19,7 @@ import {
   ParentMessage,
   PracticeSession,
   ReadingAssessment,
+  ReadingPassage,
   Student,
 } from '../types';
 
@@ -182,11 +183,12 @@ export async function fetchTeacherWorkspace(uid: string): Promise<{
   assessments: ReadingAssessment[];
   practiceSessions: PracticeSession[];
   parentMessages: ParentMessage[];
+  customPassages: ReadingPassage[];
 }> {
   const base = `teachers/${uid}`;
 
   try {
-    const [clsSnap, stuSnap, asmSnap, pracSnap, msgSnap] = await Promise.all([
+    const [clsSnap, stuSnap, asmSnap, pracSnap, msgSnap, pasSnap] = await Promise.all([
       getDocs(query(collection(db, 'teachers', uid, 'classes'), where('teacherId', '==', uid))),
       getDocs(query(collection(db, 'teachers', uid, 'students'), where('teacherId', '==', uid))),
       getDocs(query(collection(db, 'teachers', uid, 'assessments'), where('teacherId', '==', uid))),
@@ -196,6 +198,7 @@ export async function fetchTeacherWorkspace(uid: string): Promise<{
       getDocs(
         query(collection(db, 'teachers', uid, 'parentMessages'), where('teacherId', '==', uid))
       ),
+      getDocs(query(collection(db, 'teachers', uid, 'passages'), where('teacherId', '==', uid))),
     ]);
 
     const classes: Classroom[] = clsSnap.docs.map((d) => {
@@ -207,6 +210,10 @@ export async function fetchTeacherWorkspace(uid: string): Promise<{
         section: data.section,
         teacherName: data.teacherName,
         academicYear: data.academicYear,
+        classCode: data.classCode,
+        assignedPassageIds: Array.isArray(data.assignedPassageIds)
+          ? data.assignedPassageIds
+          : undefined,
         createdAt: data.createdAtIso || new Date().toISOString(),
       };
     });
@@ -223,6 +230,10 @@ export async function fetchTeacherWorkspace(uid: string): Promise<{
         guardianName: data.guardianName,
         guardianPhone: data.guardianPhone,
         notes: data.notes,
+        loginPin: data.loginPin,
+        assignedPassageIds: Array.isArray(data.assignedPassageIds)
+          ? data.assignedPassageIds
+          : undefined,
         createdAt: data.createdAtIso || new Date().toISOString(),
       };
     });
@@ -294,12 +305,42 @@ export async function fetchTeacherWorkspace(uid: string): Promise<{
       })
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
+    const customPassages: ReadingPassage[] = pasSnap.docs
+      .map((d): ReadingPassage => {
+        const data = d.data();
+        const role: 'teacher' | 'student' =
+          data.createdByRole === 'student' ? 'student' : 'teacher';
+        return {
+          id: data.id,
+          title: data.title,
+          titleEn: data.titleEn,
+          grade: data.grade,
+          language: data.language,
+          difficulty: data.difficulty,
+          estimatedSeconds: data.estimatedSeconds ?? 30,
+          text: data.text,
+          wordCount: data.wordCount ?? 1,
+          demoTranscripts: Array.isArray(data.demoTranscripts) ? data.demoTranscripts : [],
+          comprehensionQuestions: Array.isArray(data.comprehensionQuestions)
+            ? data.comprehensionQuestions
+            : [],
+          isCustom: true,
+          createdByRole: role,
+          createdAt: data.createdAtIso || new Date().toISOString(),
+        };
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+      );
+
     return {
       classes,
       students,
       assessments,
       practiceSessions,
       parentMessages,
+      customPassages,
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, base);
@@ -312,7 +353,7 @@ export async function createClassroomInFirestore(
 ): Promise<void> {
   const path = `teachers/${uid}/classes/${cls.id}`;
   try {
-    await setDoc(doc(db, 'teachers', uid, 'classes', cls.id), {
+    const payload: Record<string, unknown> = {
       id: cls.id,
       teacherId: uid,
       name: clampStr(cls.name, 100),
@@ -323,7 +364,16 @@ export async function createClassroomInFirestore(
       createdAtIso: clampStr(cls.createdAt, 40),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (cls.classCode && cls.classCode.trim()) {
+      payload.classCode = clampStr(cls.classCode, 24);
+    }
+    if (Array.isArray(cls.assignedPassageIds)) {
+      payload.assignedPassageIds = cls.assignedPassageIds
+        .slice(0, 50)
+        .map((id) => clampStr(id, 64));
+    }
+    await setDoc(doc(db, 'teachers', uid, 'classes', cls.id), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -335,14 +385,23 @@ export async function updateClassroomInFirestore(
 ): Promise<void> {
   const path = `teachers/${uid}/classes/${cls.id}`;
   try {
-    await updateDoc(doc(db, 'teachers', uid, 'classes', cls.id), {
+    const payload: Record<string, unknown> = {
       name: clampStr(cls.name, 100),
       grade: Math.max(1, Math.min(5, Math.round(cls.grade))),
       section: clampStr(cls.section, 20) || 'A',
       teacherName: clampStr(cls.teacherName, 120) || 'Teacher',
       academicYear: clampStr(cls.academicYear, 30) || '2026-27',
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (cls.classCode !== undefined) {
+      payload.classCode = clampStr(cls.classCode, 24);
+    }
+    if (cls.assignedPassageIds !== undefined) {
+      payload.assignedPassageIds = cls.assignedPassageIds
+        .slice(0, 50)
+        .map((id) => clampStr(id, 64));
+    }
+    await updateDoc(doc(db, 'teachers', uid, 'classes', cls.id), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -373,6 +432,14 @@ export async function createStudentInFirestore(
     if (stu.notes && stu.notes.trim()) {
       payload.notes = clampStr(stu.notes, 500);
     }
+    if (stu.loginPin && stu.loginPin.trim()) {
+      payload.loginPin = clampStr(stu.loginPin, 16);
+    }
+    if (Array.isArray(stu.assignedPassageIds)) {
+      payload.assignedPassageIds = stu.assignedPassageIds
+        .slice(0, 50)
+        .map((id) => clampStr(id, 64));
+    }
     await setDoc(doc(db, 'teachers', uid, 'students', stu.id), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
@@ -399,6 +466,14 @@ export async function updateStudentInFirestore(
     }
     if (stu.notes !== undefined) {
       payload.notes = clampStr(stu.notes, 500);
+    }
+    if (stu.loginPin !== undefined) {
+      payload.loginPin = clampStr(stu.loginPin, 16);
+    }
+    if (stu.assignedPassageIds !== undefined) {
+      payload.assignedPassageIds = stu.assignedPassageIds
+        .slice(0, 50)
+        .map((id) => clampStr(id, 64));
     }
     await updateDoc(doc(db, 'teachers', uid, 'students', stu.id), payload);
   } catch (error) {
@@ -596,8 +671,92 @@ export async function updateParentMessageInFirestore(
   }
 }
 
+export async function createCustomPassageInFirestore(
+  uid: string,
+  passage: ReadingPassage
+): Promise<void> {
+  const path = `teachers/${uid}/passages/${passage.id}`;
+  try {
+    const cleanText = clampStr(passage.text, 8000) || 'Reading phrase';
+    const cleanTitle = clampStr(passage.title, 200) || 'Custom Phrase';
+    const cleanTitleEn = clampStr(passage.titleEn || passage.title, 200) || cleanTitle;
+    const difficulty =
+      passage.difficulty === 'Challenging' || passage.difficulty === 'Medium'
+        ? passage.difficulty
+        : 'Easy';
+
+    const payload: Record<string, unknown> = {
+      id: passage.id,
+      teacherId: uid,
+      title: cleanTitle,
+      titleEn: cleanTitleEn,
+      grade: Math.max(1, Math.min(5, Math.round(passage.grade || 2))),
+      language: clampStr(passage.language, 16) || 'hi-IN',
+      difficulty,
+      estimatedSeconds: clampNum(passage.estimatedSeconds || 25, 5, 3600),
+      text: cleanText,
+      wordCount: Math.max(1, Math.min(2000, Math.round(passage.wordCount || 1))),
+      demoTranscripts: (passage.demoTranscripts || []).slice(0, 10),
+      comprehensionQuestions: (passage.comprehensionQuestions || []).slice(0, 20),
+      isCustom: true,
+      createdByRole: passage.createdByRole === 'student' ? 'student' : 'teacher',
+      createdAtIso: clampStr(passage.createdAt || new Date().toISOString(), 40),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    await setDoc(doc(db, 'teachers', uid, 'passages', passage.id), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateCustomPassageInFirestore(
+  uid: string,
+  passage: ReadingPassage
+): Promise<void> {
+  const path = `teachers/${uid}/passages/${passage.id}`;
+  try {
+    const cleanText = clampStr(passage.text, 8000) || 'Reading phrase';
+    const cleanTitle = clampStr(passage.title, 200) || 'Custom Phrase';
+    const cleanTitleEn = clampStr(passage.titleEn || passage.title, 200) || cleanTitle;
+    const difficulty =
+      passage.difficulty === 'Challenging' || passage.difficulty === 'Medium'
+        ? passage.difficulty
+        : 'Easy';
+
+    await updateDoc(doc(db, 'teachers', uid, 'passages', passage.id), {
+      title: cleanTitle,
+      titleEn: cleanTitleEn,
+      grade: Math.max(1, Math.min(5, Math.round(passage.grade || 2))),
+      language: clampStr(passage.language, 16) || 'hi-IN',
+      difficulty,
+      estimatedSeconds: clampNum(passage.estimatedSeconds || 25, 5, 3600),
+      text: cleanText,
+      wordCount: Math.max(1, Math.min(2000, Math.round(passage.wordCount || 1))),
+      demoTranscripts: (passage.demoTranscripts || []).slice(0, 10),
+      comprehensionQuestions: (passage.comprehensionQuestions || []).slice(0, 20),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteCustomPassageInFirestore(
+  uid: string,
+  passageId: string
+): Promise<void> {
+  const path = `teachers/${uid}/passages/${passageId}`;
+  try {
+    await deleteDoc(doc(db, 'teachers', uid, 'passages', passageId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 export async function clearTeacherWorkspaceInFirestore(uid: string): Promise<void> {
   const subcollections = [
+    'passages',
     'parentMessages',
     'practiceSessions',
     'assessments',

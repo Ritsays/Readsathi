@@ -1,4 +1,5 @@
 import { LanguageCode } from '../types';
+import { getAuthHeaders } from './apiAuth';
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -22,7 +23,7 @@ export async function transcribeRecordedAudio(
     const audioBase64 = await blobToBase64(audioBlob);
     const resp = await fetch('/api/transcribe', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         audioBase64,
         mimeType: audioBlob.type || 'audio/webm',

@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Edit3, Plus, Search, UserPlus, X } from 'lucide-react';
+import { BookOpen, BookPlus, Check, Copy, Edit3, KeyRound, Plus, Search, UserPlus, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { SUPPORTED_LANGUAGES } from '../../data/seedData';
 import { getReadingStatusFromAccuracy } from '../../services/assessmentEngine';
-import { Classroom, GradeLevel } from '../../types';
+import { Classroom, GradeLevel, LanguageCode } from '../../types';
 import { AccuracyTrendChart } from '../shared/AccuracyTrendChart';
+import { CustomPassageModal } from '../shared/CustomPassageModal';
 import { StatusIndicator } from '../shared/StatusIndicator';
 
 export const ClassManagement: React.FC = () => {
@@ -12,6 +13,7 @@ export const ClassManagement: React.FC = () => {
     classes,
     students,
     assessments,
+    passages,
     selectedClassId,
     openClassDetail,
     openStudentProfile,
@@ -21,6 +23,8 @@ export const ClassManagement: React.FC = () => {
     addStudent,
     settings,
   } = useApp();
+
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [gradeFilter, setGradeFilter] = useState<string>('all');
@@ -37,6 +41,9 @@ export const ClassManagement: React.FC = () => {
   const [newStudentName, setNewStudentName] = useState('');
   const [newGuardianName, setNewGuardianName] = useState('');
   const [studentFormError, setStudentFormError] = useState('');
+
+  const [passageLangFilter, setPassageLangFilter] = useState<'all' | LanguageCode>('all');
+  const [showCustomPassageModal, setShowCustomPassageModal] = useState(false);
 
   const filteredClasses = useMemo(() => {
     return classes.filter((c) => {
@@ -186,14 +193,30 @@ export const ClassManagement: React.FC = () => {
   const getLangName = (code: string) =>
     SUPPORTED_LANGUAGES.find((l) => l.code === code)?.name ?? code;
 
+  const handleCopyClassCode = (code: string) => {
+    void navigator.clipboard?.writeText(code);
+    setCopiedCode(code);
+    window.setTimeout(() => setCopiedCode(null), 1800);
+  };
+
+  const toggleClassPassage = (cls: Classroom, passageId: string) => {
+    const current = new Set(cls.assignedPassageIds || []);
+    if (current.has(passageId)) current.delete(passageId);
+    else current.add(passageId);
+    updateClassroom({
+      ...cls,
+      assignedPassageIds: Array.from(current),
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#172033] dark:text-white">
             Class Management
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
             Manage Grades 1–5 classrooms, roster assignments, and classroom reading performance.
           </p>
         </div>
@@ -201,7 +224,7 @@ export const ClassManagement: React.FC = () => {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0F766E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Create Class</span>
@@ -211,7 +234,7 @@ export const ClassManagement: React.FC = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
             aria-hidden="true"
           />
           <input
@@ -220,20 +243,20 @@ export const ClassManagement: React.FC = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search classes or teachers..."
             aria-label="Search classes"
-            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-9 pr-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
+            className="w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-9 pr-3 text-sm text-[#172033] dark:text-white placeholder:text-[#64748B]/70 focus:border-[#0D9488] focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1 overflow-x-auto">
+        <div className="flex items-center gap-1 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 p-1 overflow-x-auto">
           {['all', '1', '2', '3', '4', '5'].map((g) => (
             <button
               key={g}
               type="button"
               onClick={() => setGradeFilter(g)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 gradeFilter === g
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-700 text-[#172033] dark:text-white shadow-xs'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#172033] dark:hover:text-white'
               }`}
             >
               {g === 'all' ? 'All Grades' : `Grade ${g}`}
@@ -243,14 +266,14 @@ export const ClassManagement: React.FC = () => {
       </div>
 
       {filteredClasses.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-10 text-center">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+        <div className="rounded-2xl border border-dashed border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 p-10 text-center">
+          <p className="text-sm text-[#64748B] dark:text-slate-400">
             No classes match your filter.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-3 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+            className="mt-3 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] cursor-pointer"
           >
             Create First Class
           </button>
@@ -264,20 +287,26 @@ export const ClassManagement: React.FC = () => {
               <div
                 key={cls.id}
                 onClick={() => openClassDetail(cls.id)}
-                className={`rounded-xl border p-5 transition-colors cursor-pointer ${
+                className={`rounded-2xl border p-5 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${
                   isSelected
-                    ? 'border-teal-600 bg-white dark:bg-slate-900 ring-1 ring-teal-600'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'border-[#0D9488] bg-white dark:bg-slate-900 ring-1 ring-[#0D9488]'
+                    : 'border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#64748B]/40 dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-[#64748B] dark:text-slate-400">
                       Grade {cls.grade} · Section {cls.section}
                     </div>
-                    <h2 className="mt-0.5 font-display text-lg font-semibold text-slate-900 dark:text-white">
+                    <h2 className="mt-0.5 font-display text-lg font-semibold text-[#172033] dark:text-white">
                       {cls.name}
                     </h2>
+                    {cls.classCode && (
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-[#CCFBF1]/60 dark:bg-teal-950/60 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-[#0F766E] dark:text-teal-300">
+                        <KeyRound className="h-3 w-3 text-[#0D9488]" aria-hidden="true" />
+                        <span>Code: {cls.classCode}</span>
+                      </div>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -286,22 +315,22 @@ export const ClassManagement: React.FC = () => {
                       openEditModal(cls);
                     }}
                     aria-label={`Edit ${cls.name}`}
-                    className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                    className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-slate-800 hover:text-[#172033] dark:hover:text-slate-200 cursor-pointer"
                   >
                     <Edit3 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 dark:border-slate-800 pt-3">
+                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#E8EDF2] dark:border-slate-800 pt-3">
                   <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">Students</div>
-                    <div className="font-mono-num text-lg font-semibold text-slate-900 dark:text-white">
+                    <div className="text-xs text-[#64748B] dark:text-slate-400">Students</div>
+                    <div className="font-mono-num text-lg font-semibold text-[#172033] dark:text-white">
                       {st?.studentCount ?? 0}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">Avg Accuracy</div>
-                    <div className="font-mono-num text-lg font-semibold text-teal-700 dark:text-teal-400">
+                    <div className="text-xs text-[#64748B] dark:text-slate-400">Avg Accuracy</div>
+                    <div className="font-mono-num text-lg font-semibold text-[#0D9488] dark:text-teal-400">
                       {st?.avgAccuracy !== null && st?.avgAccuracy !== undefined
                         ? `${st.avgAccuracy}%`
                         : '—'}
@@ -315,35 +344,129 @@ export const ClassManagement: React.FC = () => {
       )}
 
       {activeClass && activeClassDetails && (
-        <div className="space-y-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-          <div className="flex flex-col gap-4 border-b border-slate-100 dark:border-slate-800 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-6 rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="flex flex-col gap-4 border-b border-[#E8EDF2] dark:border-slate-800 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-[#64748B] dark:text-slate-400">
                 Grade {activeClass.grade} · {activeClass.teacherName} · {activeClass.academicYear}
               </div>
-              <h2 className="mt-0.5 font-display text-xl font-bold text-slate-900 dark:text-white">
-                {activeClass.name} Overview
-              </h2>
+              <div className="mt-0.5 flex flex-wrap items-center gap-3">
+                <h2 className="font-display text-xl font-semibold text-[#172033] dark:text-white">
+                  {activeClass.name} Overview
+                </h2>
+                {activeClass.classCode && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopyClassCode(activeClass.classCode!)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 px-2.5 py-1 font-mono-num text-xs font-semibold text-[#0F766E] dark:text-teal-300 hover:bg-[#CCFBF1]/50 cursor-pointer"
+                    title="Share this Class Code with students to log in"
+                  >
+                    {copiedCode === activeClass.classCode ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#16A34A]" />
+                        <span>Copied {activeClass.classCode}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Class Code: {activeClass.classCode}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
 
             <button
               type="button"
               onClick={() => setShowAddStudent((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <UserPlus className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+              <UserPlus className="h-4 w-4 text-[#0D9488] dark:text-teal-400" aria-hidden="true" />
               <span>Add Student to Class</span>
             </button>
+          </div>
+
+          {/* Assigned Reading Passages for Student Portal */}
+          <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#172033] dark:text-slate-200">
+                  <BookOpen className="h-4 w-4 text-[#0D9488] dark:text-teal-400" />
+                  <span>Assigned Stories for Student Zone ({activeClass.assignedPassageIds?.length || 0} selected)</span>
+                </div>
+                <span className="text-[11px] text-[#64748B] dark:text-slate-400">
+                  Students logging in with {activeClass.classCode || 'this class code'} see these stories first
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={passageLangFilter}
+                  onChange={(e) => setPassageLangFilter(e.target.value as 'all' | LanguageCode)}
+                  aria-label="Filter assigned passages by language"
+                  className="rounded-lg border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-[#172033] dark:text-slate-200 focus:border-[#0D9488] focus:outline-none"
+                >
+                  <option value="all">All Languages ({passages.length})</option>
+                  {SUPPORTED_LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.name} ({l.nativeName})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setShowCustomPassageModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D9488] hover:bg-[#0F766E] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <BookPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Custom Phrase</span>
+                </button>
+              </div>
+            </div>
+            <div className="mt-2.5 flex max-h-44 flex-wrap gap-1.5 overflow-y-auto pr-1">
+              {passages
+                .filter((p) => passageLangFilter === 'all' || p.language === passageLangFilter)
+                .map((p) => {
+                  const selected = (activeClass.assignedPassageIds || []).includes(p.id);
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => toggleClassPassage(activeClass, p.id)}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[#0D9488] bg-[#0D9488] text-white'
+                          : 'border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#172033] dark:text-slate-300 hover:border-[#0D9488]/60'
+                      }`}
+                    >
+                      {p.isCustom && (
+                        <span
+                          className={`mr-1 rounded px-1 py-0.5 text-[10px] font-semibold ${
+                            selected
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[#CCFBF1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300'
+                          }`}
+                        >
+                          Custom
+                        </span>
+                      )}
+                      <span className="font-indic">{p.title}</span>
+                      <span className="ml-1 opacity-70">· G{p.grade}</span>
+                    </button>
+                  );
+                })}
+            </div>
           </div>
 
           {showAddStudent && (
             <form
               onSubmit={handleQuickAddStudent}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4"
+              className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 p-4"
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-medium text-[#172033] dark:text-slate-300">
                     Student Name
                   </label>
                   <input
@@ -351,11 +474,11 @@ export const ClassManagement: React.FC = () => {
                     value={newStudentName}
                     onChange={(e) => setNewStudentName(e.target.value)}
                     placeholder="e.g., Kiran Verma"
-                    className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-teal-600 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-[#172033] dark:text-white focus:border-[#0D9488] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-medium text-[#172033] dark:text-slate-300">
                     Guardian Name
                   </label>
                   <input
@@ -363,34 +486,34 @@ export const ClassManagement: React.FC = () => {
                     value={newGuardianName}
                     onChange={(e) => setNewGuardianName(e.target.value)}
                     placeholder="e.g., Rajesh Verma"
-                    className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-teal-600 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-[#172033] dark:text-white focus:border-[#0D9488] focus:outline-none"
                   />
                 </div>
                 <div className="flex items-end gap-2">
                   <button
                     type="submit"
-                    className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                    className="rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] cursor-pointer"
                   >
                     Save Student
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowAddStudent(false)}
-                    className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer"
+                    className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-[#64748B] dark:text-slate-300 cursor-pointer"
                   >
                     Cancel
                   </button>
                 </div>
               </div>
               {studentFormError && (
-                <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{studentFormError}</p>
+                <p className="mt-2 text-xs text-[#EF4444] dark:text-rose-400">{studentFormError}</p>
               )}
             </form>
           )}
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="mb-3 text-sm font-semibold text-[#172033] dark:text-white">
                 Classroom Reading Performance
               </h3>
               <AccuracyTrendChart
@@ -401,15 +524,15 @@ export const ClassManagement: React.FC = () => {
             </div>
 
             <div className="lg:col-span-5">
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="mb-3 text-sm font-semibold text-[#172033] dark:text-white">
                 Students Requiring Attention ({activeClassDetails.needingAttention.length})
               </h3>
               {activeClassDetails.needingAttention.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-200 dark:border-slate-700 p-4 text-xs text-slate-500 dark:text-slate-400">
+                <p className="rounded-xl border border-dashed border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/40 p-4 text-xs text-[#64748B] dark:text-slate-400">
                   No students below 75% accuracy in this class.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-lg border border-slate-200 dark:border-slate-800">
+                <div className="divide-y divide-[#E8EDF2] dark:divide-slate-800 rounded-xl border border-[#E8EDF2] dark:border-slate-800">
                   {activeClassDetails.needingAttention.map(({ student, latest }) => (
                     <div
                       key={student.id}
@@ -418,11 +541,11 @@ export const ClassManagement: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openStudentProfile(student.id)}
-                        className="font-medium text-slate-900 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
+                        className="font-medium text-[#172033] dark:text-white hover:text-[#0D9488] dark:hover:text-teal-400 cursor-pointer"
                       >
                         {student.name}
                       </button>
-                      <span className="font-mono-num text-xs font-semibold text-rose-700 dark:text-rose-400">
+                      <span className="font-mono-num text-xs font-semibold text-[#EF4444] dark:text-rose-400">
                         {latest?.accuracy}% · {latest?.cwpm} CWPM
                       </span>
                     </div>
@@ -433,7 +556,7 @@ export const ClassManagement: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
+            <h3 className="mb-3 text-sm font-semibold text-[#172033] dark:text-white">
               Class Reading Heatmap Snapshot
             </h3>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -442,23 +565,23 @@ export const ClassManagement: React.FC = () => {
                 const status = getReadingStatusFromAccuracy(latest?.accuracy ?? null);
                 const cellStyle =
                   status === 'On Track'
-                    ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30'
+                    ? 'border-[#16A34A]/25 dark:border-emerald-900/60 bg-[#DCFCE7]/50 dark:bg-emerald-950/30'
                     : status === 'Needs Practice'
-                      ? 'border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30'
+                      ? 'border-[#F59E0B]/30 dark:border-amber-900/60 bg-[#FEF3C7]/60 dark:bg-amber-950/30'
                       : status === 'Needs Attention'
-                        ? 'border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40';
+                        ? 'border-[#EF4444]/25 dark:border-rose-900/60 bg-[#FEE2E2]/55 dark:bg-rose-950/30'
+                        : 'border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40';
                 return (
                   <button
                     key={stu.id}
                     type="button"
                     onClick={() => openStudentProfile(stu.id)}
-                    className={`rounded-lg border p-3 text-left transition-colors hover:border-slate-400 cursor-pointer ${cellStyle}`}
+                    className={`rounded-xl border p-3 text-left transition-colors hover:border-[#64748B]/50 cursor-pointer ${cellStyle}`}
                   >
-                    <div className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                    <div className="truncate text-xs font-semibold text-[#172033] dark:text-white">
                       {stu.name}
                     </div>
-                    <div className="mt-1 font-mono-num text-sm font-bold text-slate-900 dark:text-white">
+                    <div className="mt-1 font-mono-num text-sm font-semibold text-[#172033] dark:text-white">
                       {latest ? `${latest.accuracy}%` : '—'}
                     </div>
                     <div className="mt-1">
@@ -472,35 +595,35 @@ export const ClassManagement: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div>
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="mb-3 text-sm font-semibold text-[#172033] dark:text-white">
                 Class Roster ({activeClassDetails.students.length})
               </h3>
-              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <div className="overflow-x-auto rounded-xl border border-[#E8EDF2] dark:border-slate-800">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400">
+                  <thead className="bg-[#F8FAFC] dark:bg-slate-800/60 text-xs text-[#64748B] dark:text-slate-400">
                     <tr>
-                      <th className="px-3.5 py-2.5">Student</th>
-                      <th className="px-3.5 py-2.5">Language</th>
-                      <th className="px-3.5 py-2.5 text-right">Accuracy</th>
-                      <th className="px-3.5 py-2.5">Status</th>
+                      <th className="px-3.5 py-2.5 font-medium">Student</th>
+                      <th className="px-3.5 py-2.5 font-medium">Language</th>
+                      <th className="px-3.5 py-2.5 text-right font-medium">Accuracy</th>
+                      <th className="px-3.5 py-2.5 font-medium">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[#E8EDF2] dark:divide-slate-800">
                     {activeClassDetails.students.map((stu) => {
                       const latest = activeClassDetails.latestByStudent.get(stu.id);
                       return (
                         <tr
                           key={stu.id}
                           onClick={() => openStudentProfile(stu.id)}
-                          className="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"
+                          className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/50 cursor-pointer"
                         >
-                          <td className="px-3.5 py-2.5 font-medium text-slate-900 dark:text-white">
+                          <td className="px-3.5 py-2.5 font-medium text-[#172033] dark:text-white">
                             {stu.name}
                           </td>
-                          <td className="px-3.5 py-2.5 text-xs text-slate-500 dark:text-slate-400">
+                          <td className="px-3.5 py-2.5 text-xs text-[#64748B] dark:text-slate-400">
                             {getLangName(stu.preferredLanguage)}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono-num text-slate-900 dark:text-white">
+                          <td className="px-3.5 py-2.5 text-right font-mono-num text-[#172033] dark:text-white">
                             {latest ? `${latest.accuracy}%` : '—'}
                           </td>
                           <td className="px-3.5 py-2.5">
@@ -517,34 +640,34 @@ export const ClassManagement: React.FC = () => {
             </div>
 
             <div>
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="mb-3 text-sm font-semibold text-[#172033] dark:text-white">
                 Class Assessment History ({activeClassDetails.assessments.length})
               </h3>
-              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <div className="overflow-x-auto rounded-xl border border-[#E8EDF2] dark:border-slate-800">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400">
+                  <thead className="bg-[#F8FAFC] dark:bg-slate-800/60 text-xs text-[#64748B] dark:text-slate-400">
                     <tr>
-                      <th className="px-3.5 py-2.5">Student</th>
-                      <th className="px-3.5 py-2.5">Passage</th>
-                      <th className="px-3.5 py-2.5 text-right">Score</th>
+                      <th className="px-3.5 py-2.5 font-medium">Student</th>
+                      <th className="px-3.5 py-2.5 font-medium">Passage</th>
+                      <th className="px-3.5 py-2.5 text-right font-medium">Score</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[#E8EDF2] dark:divide-slate-800">
                     {activeClassDetails.assessments.slice(0, 8).map((a) => {
                       const stu = students.find((s) => s.id === a.studentId);
                       return (
                         <tr
                           key={a.id}
                           onClick={() => openAssessmentReport(a.id)}
-                          className="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"
+                          className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/50 cursor-pointer"
                         >
-                          <td className="px-3.5 py-2.5 font-medium text-slate-900 dark:text-white">
+                          <td className="px-3.5 py-2.5 font-medium text-[#172033] dark:text-white">
                             {stu?.name ?? 'Student'}
                           </td>
-                          <td className="px-3.5 py-2.5 font-indic text-xs text-slate-600 dark:text-slate-400">
+                          <td className="px-3.5 py-2.5 font-indic text-xs text-[#64748B] dark:text-slate-400">
                             {a.passageTitle}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono-num font-medium text-slate-900 dark:text-white">
+                          <td className="px-3.5 py-2.5 text-right font-mono-num font-medium text-[#172033] dark:text-white">
                             {a.accuracy}% · {a.cwpm} CWPM
                           </td>
                         </tr>
@@ -560,19 +683,19 @@ export const ClassManagement: React.FC = () => {
 
       {showClassModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#172033]/50 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-lg">
+          <div className="w-full max-w-md rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-lg font-semibold text-[#172033] dark:text-white">
                 {editingClass ? 'Edit Class' : 'Create New Class'}
               </h2>
               <button
                 type="button"
                 onClick={() => setShowClassModal(false)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="rounded-lg p-1 text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -580,7 +703,7 @@ export const ClassManagement: React.FC = () => {
 
             <form onSubmit={handleSaveClass} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[#172033] dark:text-slate-300">
                   Class Name
                 </label>
                 <input
@@ -588,13 +711,13 @@ export const ClassManagement: React.FC = () => {
                   value={classNameInput}
                   onChange={(e) => setClassNameInput(e.target.value)}
                   placeholder="e.g., Class 4-A"
-                  className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-teal-600 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#172033] dark:text-white focus:border-[#0D9488] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-medium text-[#172033] dark:text-slate-300">
                     Grade (1–5)
                   </label>
                   <select
@@ -602,7 +725,7 @@ export const ClassManagement: React.FC = () => {
                     onChange={(e) =>
                       setClassGradeInput(Number(e.target.value) as GradeLevel)
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-teal-600 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#172033] dark:text-white focus:border-[#0D9488] focus:outline-none"
                   >
                     {[1, 2, 3, 4, 5].map((g) => (
                       <option key={g} value={g}>
@@ -613,7 +736,7 @@ export const ClassManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-medium text-[#172033] dark:text-slate-300">
                     Section
                   </label>
                   <input
@@ -621,36 +744,36 @@ export const ClassManagement: React.FC = () => {
                     value={classSectionInput}
                     onChange={(e) => setClassSectionInput(e.target.value)}
                     placeholder="A"
-                    className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-teal-600 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#172033] dark:text-white focus:border-[#0D9488] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[#172033] dark:text-slate-300">
                   Assigned Teacher
                 </label>
                 <input
                   type="text"
                   value={classTeacherInput}
                   onChange={(e) => setClassTeacherInput(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-teal-600 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#172033] dark:text-white focus:border-[#0D9488] focus:outline-none"
                 />
               </div>
 
-              {classError && <p className="text-xs text-rose-600 dark:text-rose-400">{classError}</p>}
+              {classError && <p className="text-xs text-[#EF4444] dark:text-rose-400">{classError}</p>}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowClassModal(false)}
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                  className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 px-4 py-2 text-xs font-medium text-[#64748B] dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                  className="rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] cursor-pointer"
                 >
                   {editingClass ? 'Save Changes' : 'Create Class'}
                 </button>
@@ -659,6 +782,21 @@ export const ClassManagement: React.FC = () => {
           </div>
         </div>
       )}
+      <CustomPassageModal
+        isOpen={showCustomPassageModal}
+        initialLanguage={
+          passageLangFilter === 'all' ? settings.defaultAssessmentLanguage : passageLangFilter
+        }
+        initialGrade={activeClass?.grade || 2}
+        roleMode="teacher"
+        onClose={() => setShowCustomPassageModal(false)}
+        onSaved={(saved) => {
+          if (activeClass) {
+            toggleClassPassage(activeClass, saved.id);
+          }
+          setPassageLangFilter(saved.language);
+        }}
+      />
     </div>
   );
 };

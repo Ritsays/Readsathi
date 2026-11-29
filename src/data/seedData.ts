@@ -342,6 +342,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
       },
     ],
   }),
+  makePassage({
+    id: 'pas-hi-g1-phrases',
+    title: 'दैनिक वाक्य अभ्यास',
+    titleEn: 'Everyday Hindi Phrases',
+    grade: 1,
+    language: 'hi-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 25,
+    text: 'सुप्रभात, आपका दिन शुभ हो। कृपया मुझे एक गिलास पानी दीजिए। आज मौसम बहुत सुहावना है। मैं हर रोज़ समय पर पाठ पढ़ता हूँ।',
+    demoTranscripts: [
+      {
+        label: 'Fluent Phrases (Demo)',
+        description: 'Reads everyday phrases smoothly',
+        transcript: 'सुप्रभात आपका दिन शुभ हो कृपया मुझे एक गिलास पानी दीजिए आज मौसम बहुत सुहावना है मैं हर रोज़ समय पर पाठ पढ़ता हूँ',
+        durationSeconds: 22,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-hi-phr-1',
+        questionNative: 'आज मौसम कैसा है?',
+        questionEn: 'How is the weather today?',
+        expectedKeywords: ['सुहावना', 'अच्छा', 'pleasant'],
+        sampleAnswerNative: 'आज मौसम बहुत सुहावना है।',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-g3-tree',
+    title: 'बरगद का पुराना पेड़',
+    titleEn: 'The Old Banyan Tree',
+    grade: 3,
+    language: 'hi-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 55,
+    text: 'गाँव के बीच में एक बड़ा और छायादार बरगद का पेड़ है। गर्मी के दिनों में पक्षी उसकी डालियों पर घोंसले बनाते हैं। बच्चे शाम को पेड़ की ठंडी छाया में खेलते और कहानियाँ सुनते हैं।',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Reader (Demo)',
+        description: 'Reads with slight pause at छायादार',
+        transcript: 'गाँव के बीच में एक बड़ा और छाया बरगद का पेड़ है गर्मी के दिनों में पक्षी उसकी डालियों पर घोंसले बनाते हैं बच्चे शाम को पेड़ की ठंडी छाया में खेलते और कहानियाँ सुनते हैं',
+        durationSeconds: 48,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-hi-tree-1',
+        questionNative: 'पक्षी पेड़ की डालियों पर क्या बनाते हैं?',
+        questionEn: 'What do birds build on the branches?',
+        expectedKeywords: ['घोंसले', 'घोंसला', 'nest'],
+        sampleAnswerNative: 'पक्षी पेड़ की डालियों पर घोंसले बनाते हैं।',
+      },
+    ],
+  }),
 
   // ENGLISH (en-IN)
   makePassage({
@@ -405,6 +459,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
       },
     ],
   }),
+  makePassage({
+    id: 'pas-en-g1-phrases',
+    title: 'Everyday Classroom Phrases',
+    titleEn: 'Everyday Classroom Phrases',
+    grade: 1,
+    language: 'en-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 24,
+    text: 'Good morning, teacher! May I drink some water, please? Thank you for helping me read today. Let us keep our classroom neat and clean.',
+    demoTranscripts: [
+      {
+        label: 'Clear Phrases (Demo)',
+        description: 'Reads short polite phrases smoothly',
+        transcript: 'Good morning teacher may I drink some water please thank you for helping me read today let us keep our classroom neat and clean',
+        durationSeconds: 22,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-en-phr-1',
+        questionNative: 'How should we keep our classroom?',
+        questionEn: 'How should we keep our classroom?',
+        expectedKeywords: ['neat', 'clean'],
+        sampleAnswerNative: 'We should keep our classroom neat and clean.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-en-g2-kite',
+    title: 'The Red Paper Kite',
+    titleEn: 'The Red Paper Kite',
+    grade: 2,
+    language: 'en-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 42,
+    text: 'Aryan made a bright red kite with a long yellow tail. On Sunday afternoon, a gentle breeze lifted the kite high above the mango trees. His sister clapped happily as it danced in the blue sky.',
+    demoTranscripts: [
+      {
+        label: 'Grade 2 Reader (Demo)',
+        description: 'Skips gentle and substitutes happily',
+        transcript: 'Aryan made a bright red kite with a long yellow tail on Sunday afternoon a breeze lifted the kite high above the mango trees his sister clapped happy as it danced in the blue sky',
+        durationSeconds: 38,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-en-kite-1',
+        questionNative: 'What colour was Aryan’s kite?',
+        questionEn: 'What colour was Aryan’s kite?',
+        expectedKeywords: ['red', 'yellow'],
+        sampleAnswerNative: 'It was a bright red kite with a yellow tail.',
+      },
+    ],
+  }),
 
   // BENGALI (bn-IN)
   makePassage({
@@ -431,6 +539,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
         questionEn: 'What does Ravi do in the garden in the morning?',
         expectedKeywords: ['জল', 'গাছ', 'water', 'plants'],
         sampleAnswerNative: 'রবি বাগানের ছোট গাছগুলোতে জল দেয়।',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-bn-g1-phrases',
+    title: 'প্রতিদিনের সহজ বাক্য',
+    titleEn: 'Everyday Bengali Phrases',
+    grade: 1,
+    language: 'bn-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 25,
+    text: 'সুপ্রভাত, তুমি কেমন আছো? দয়া করে আমাকে একটু জল দাও। আজ আকাশ খুব পরিষ্কার। আমি প্রতিদিন মন দিয়ে বই পড়ি।',
+    demoTranscripts: [
+      {
+        label: 'Clear Bengali Phrases (Demo)',
+        description: 'Reads everyday phrases clearly',
+        transcript: 'সুপ্রভাত তুমি কেমন আছো দয়া করে আমাকে একটু জল দাও আজ আকাশ খুব পরিষ্কার আমি প্রতিদিন মন দিয়ে বই পড়ি',
+        durationSeconds: 23,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-bn-phr-1',
+        questionNative: 'আজ আকাশ কেমন?',
+        questionEn: 'How is the sky today?',
+        expectedKeywords: ['পরিষ্কার', 'clear'],
+        sampleAnswerNative: 'আজ আকাশ খুব পরিষ্কার।',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-bn-g3-boat',
+    title: 'নদীর ধারে নৌকা',
+    titleEn: 'Boat by the River',
+    grade: 3,
+    language: 'bn-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 52,
+    text: 'আমাদের গ্রামের পাশ দিয়ে একটি শান্ত নদী বয়ে গেছে। ভোরবেলা জেলেরা ছোট নৌকা নিয়ে মাছ ধরতে যায়। নদীর পাড়ে সাদা বক উড়ে বেড়ায় এবং বাতাসে কাশফুল দোলে।',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Bengali (Demo)',
+        description: 'Skips ভোরবেলা and substitutes কাশফুল',
+        transcript: 'আমাদের গ্রামের পাশ দিয়ে একটি শান্ত নদী বয়ে গেছে জেলেরা ছোট নৌকা নিয়ে মাছ ধরতে যায় নদীর পাড়ে সাদা বক উড়ে বেড়ায় এবং বাতাসে ফুল দোলে',
+        durationSeconds: 47,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-bn-boat-1',
+        questionNative: 'ভোরবেলা জেলেরা কী নিয়ে মাছ ধরতে যায়?',
+        questionEn: 'What do fishermen take in the morning?',
+        expectedKeywords: ['নৌকা', 'boat'],
+        sampleAnswerNative: 'জেলেরা ছোট নৌকা নিয়ে মাছ ধরতে যায়।',
       },
     ],
   }),
@@ -463,6 +625,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
       },
     ],
   }),
+  makePassage({
+    id: 'pas-ta-g1-phrases',
+    title: 'தினசரி எளிய வாக்கியங்கள்',
+    titleEn: 'Everyday Tamil Phrases',
+    grade: 1,
+    language: 'ta-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 26,
+    text: 'காலை வணக்கம்! தயவுசெய்து எனக்குக் கொஞ்சம் தண்ணீர் கொடுங்கள். இன்று வானம் மிகவும் அழகாக உள்ளது. நான் தினமும் புத்தகம் வாசிக்கிறேன்.',
+    demoTranscripts: [
+      {
+        label: 'Clear Tamil Phrases (Demo)',
+        description: 'Reads everyday Tamil phrases smoothly',
+        transcript: 'காலை வணக்கம் தயவுசெய்து எனக்குக் கொஞ்சம் தண்ணீர் கொடுங்கள் இன்று வானம் மிகவும் அழகாக உள்ளது நான் தினமும் புத்தகம் வாசிக்கிறேன்',
+        durationSeconds: 24,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-ta-phr-1',
+        questionNative: 'நான் தினமும் என்ன செய்கிறேன்?',
+        questionEn: 'What do I do every day?',
+        expectedKeywords: ['புத்தகம்', 'வாசிக்கிறேன்', 'read'],
+        sampleAnswerNative: 'நான் தினமும் புத்தகம் வாசிக்கிறேன்.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-ta-g3-rain',
+    title: 'மழையும் பசுமையும்',
+    titleEn: 'Rain and Greenery',
+    grade: 3,
+    language: 'ta-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 54,
+    text: 'மாலையில் வானத்தில் கருமேகங்கள் கூடின. குளிர்ந்த காற்று வீசியதும் சாரல் மழை பெய்யத் தொடங்கியது. மண்ணின் வாசனையை உணர்ந்து குழந்தைகள் மகிழ்ந்தனர். வயல்கள் எல்லாம் பசுமையாகக் காட்சியளித்தன.',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Tamil (Demo)',
+        description: 'Skips கருமேகங்கள்',
+        transcript: 'மாலையில் வானத்தில் மேகங்கள் கூடின குளிர்ந்த காற்று வீசியதும் சாரல் மழை பெய்யத் தொடங்கியது மண்ணின் வாசனையை உணர்ந்து குழந்தைகள் மகிழ்ந்தனர் வயல்கள் எல்லாம் பசுமையாகக் காட்சியளித்தன',
+        durationSeconds: 49,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-ta-rain-1',
+        questionNative: 'வயல்கள் எல்லாம் எப்படி காட்சியளித்தன?',
+        questionEn: 'How did the fields look?',
+        expectedKeywords: ['பசுமையாக', 'green'],
+        sampleAnswerNative: 'வயல்கள் எல்லாம் பசுமையாகக் காட்சியளித்தன.',
+      },
+    ],
+  }),
 
   // TELUGU (te-IN)
   makePassage({
@@ -489,6 +705,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
         questionEn: 'What landed on the leaves?',
         expectedKeywords: ['సీతాకోకచిలుక', 'butterfly'],
         sampleAnswerNative: 'ఆకులపై చిన్న సీతాకోకచిలుక వాలింది.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-te-g1-phrases',
+    title: 'రోజువారీ సులభ వాక్యాలు',
+    titleEn: 'Everyday Telugu Phrases',
+    grade: 1,
+    language: 'te-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 26,
+    text: 'శుభోదయం, మీరు ఎలా ఉన్నారు? దయచేసి నాకు ఒక గ్లాసు మంచి నీళ్ళు ఇవ్వండి. ఈరోజు వాతావరణం చాలా చల్లగా ఉంది. నేను రోజూ పుస్తకం చదువుతాను.',
+    demoTranscripts: [
+      {
+        label: 'Clear Telugu Phrases (Demo)',
+        description: 'Reads polite everyday Telugu phrases',
+        transcript: 'శుభోదయం మీరు ఎలా ఉన్నారు దయచేసి నాకు ఒక గ్లాసు మంచి నీళ్ళు ఇవ్వండి ఈరోజు వాతావరణం చాలా చల్లగా ఉంది నేను రోజూ పుస్తకం చదువుతాను',
+        durationSeconds: 24,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-te-phr-1',
+        questionNative: 'ఈరోజు వాతావరణం ఎలా ఉంది?',
+        questionEn: 'How is the weather today?',
+        expectedKeywords: ['చల్లగా', 'cool'],
+        sampleAnswerNative: 'ఈరోజు వాతావరణం చాలా చల్లగా ఉంది.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-te-g3-school',
+    title: 'మా బడి స్నేహితులు',
+    titleEn: 'Our School Friends',
+    grade: 3,
+    language: 'te-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 52,
+    text: 'మా బడి ఆవరణలో పెద్ద వేప చెట్టు ఉంది. మధ్యాహ్నం భోజనం తర్వాత స్నేహితులందరూ కలిసి కథల పుస్తకాలు చదువుతారు. కొత్త పదాలు నేర్చుకోవడం మాకు ఎంతో ఇష్టం.',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Telugu (Demo)',
+        description: 'Skips ఆవరణలో',
+        transcript: 'మా బడి పెద్ద వేప చెట్టు ఉంది మధ్యాహ్నం భోజనం తర్వాత స్నేహితులందరూ కలిసి కథల పుస్తకాలు చదువుతారు కొత్త పదాలు నేర్చుకోవడం మాకు ఎంతో ఇష్టం',
+        durationSeconds: 46,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-te-school-1',
+        questionNative: 'బడి ఆవరణలో ఏ చెట్టు ఉంది?',
+        questionEn: 'Which tree is in the school yard?',
+        expectedKeywords: ['వేప', 'neem'],
+        sampleAnswerNative: 'బడి ఆవరణలో పెద్ద వేప చెట్టు ఉంది.',
       },
     ],
   }),
@@ -521,6 +791,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
       },
     ],
   }),
+  makePassage({
+    id: 'pas-mr-g1-phrases',
+    title: 'दररोजची सोपी वाक्ये',
+    titleEn: 'Everyday Marathi Phrases',
+    grade: 1,
+    language: 'mr-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 25,
+    text: 'सुप्रभात, आजचा दिवस आनंदी जावो. कृपया मला एक ग्लास पाणी द्या. आज आकाश खूप स्वच्छ आहे. मी रोज छान पुस्तके वाचतो.',
+    demoTranscripts: [
+      {
+        label: 'Clear Marathi Phrases (Demo)',
+        description: 'Reads daily Marathi phrases clearly',
+        transcript: 'सुप्रभात आजचा दिवस आनंदी जावो कृपया मला एक ग्लास पाणी द्या आज आकाश खूप स्वच्छ आहे मी रोज छान पुस्तके वाचतो',
+        durationSeconds: 23,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-mr-phr-1',
+        questionNative: 'आज आकाश कसे आहे?',
+        questionEn: 'How is the sky today?',
+        expectedKeywords: ['स्वच्छ', 'clean', 'clear'],
+        sampleAnswerNative: 'आज आकाश खूप स्वच्छ आहे.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-mr-g2-garden',
+    title: 'शाळेची हिरवीगार बाग',
+    titleEn: 'The Green School Garden',
+    grade: 3,
+    language: 'mr-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 50,
+    text: 'आमच्या शाळेसमोर एक हिरवीगार बाग आहे. सर्व मुले मिळून दर शनिवारी बागेची काळजी घेतात. बागेत गुलाब, मोगरा आणि झेंडूची सुंदर फुले उमलतात. पक्ष्यांचा किलबिलाट ऐकून मन प्रसन्न होते.',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Marathi (Demo)',
+        description: 'Substitutes किलबिलाट',
+        transcript: 'आमच्या शाळेसमोर एक हिरवीगार बाग आहे सर्व मुले मिळून दर शनिवारी बागेची काळजी घेतात बागेत गुलाब मोगरा आणि झेंडूची सुंदर फुले उमलतात पक्ष्यांचा आवाज ऐकून मन प्रसन्न होते',
+        durationSeconds: 45,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-mr-garden-1',
+        questionNative: 'मुले कोणत्या दिवशी बागेची काळजी घेतात?',
+        questionEn: 'On which day do the children care for the garden?',
+        expectedKeywords: ['शनिवारी', 'Saturday'],
+        sampleAnswerNative: 'मुले दर शनिवारी बागेची काळजी घेतात.',
+      },
+    ],
+  }),
 
   // GUJARATI (gu-IN)
   makePassage({
@@ -547,6 +871,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
         questionEn: 'Who was sitting on the flower?',
         expectedKeywords: ['પતંગિયું', 'butterfly'],
         sampleAnswerNative: 'ફૂલ પર રંગબેરંગી પતંગિયું બેઠું હતું.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-gu-g1-phrases',
+    title: 'રોજિંદા સરળ વાક્યો',
+    titleEn: 'Everyday Gujarati Phrases',
+    grade: 1,
+    language: 'gu-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 25,
+    text: 'સુપ્રભાત, તમે કેમ છો? કૃપા કરીને મને થોડું પાણી આપો. આજે ઠંડો પવન વાય છે. હું દરરોજ નવા શબ્દો વાંચું છું.',
+    demoTranscripts: [
+      {
+        label: 'Clear Gujarati Phrases (Demo)',
+        description: 'Reads daily Gujarati phrases cleanly',
+        transcript: 'સુપ્રભાત તમે કેમ છો કૃપા કરીને મને થોડું પાણી આપો આજે ઠંડો પવન વાય છે હું દરરોજ નવા શબ્દો વાંચું છું',
+        durationSeconds: 23,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-gu-phr-1',
+        questionNative: 'આજે કેવો પવન વાય છે?',
+        questionEn: 'What kind of breeze is blowing today?',
+        expectedKeywords: ['ઠંડો', 'cool'],
+        sampleAnswerNative: 'આજે ઠંડો પવન વાય છે.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-gu-g2-river',
+    title: 'નદી કિનારે સવાર',
+    titleEn: 'Morning by the River',
+    grade: 3,
+    language: 'gu-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 50,
+    text: 'ગામની નજીક એક સ્વચ્છ નદી વહે છે. સૂર્યોદય સમયે પાણી સોનેરી રંગનું દેખાય છે. કિનારે નાની હોડીઓ બાંધેલી છે અને પક્ષીઓ મીઠા ગીતો ગાય છે.',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Gujarati (Demo)',
+        description: 'Skips સૂર્યોદય સમયે',
+        transcript: 'ગામની નજીક એક સ્વચ્છ નદી વહે છે પાણી સોનેરી રંગનું દેખાય છે કિનારે નાની હોડીઓ બાંધેલી છે અને પક્ષીઓ મીઠા ગીતો ગાય છે',
+        durationSeconds: 43,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-gu-river-1',
+        questionNative: 'સૂર્યોદય સમયે પાણી કેવું દેખાય છે?',
+        questionEn: 'How does the water look at sunrise?',
+        expectedKeywords: ['સોનેરી', 'golden'],
+        sampleAnswerNative: 'સૂર્યોદય સમયે પાણી સોનેરી રંગનું દેખાય છે.',
       },
     ],
   }),
@@ -579,6 +957,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
       },
     ],
   }),
+  makePassage({
+    id: 'pas-kn-g1-phrases',
+    title: 'ದೈನಂದಿನ ಸರಳ ವಾಕ್ಯಗಳು',
+    titleEn: 'Everyday Kannada Phrases',
+    grade: 1,
+    language: 'kn-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 26,
+    text: 'ಶುಭೋದಯ, ನೀವು ಹೇಗಿದ್ದೀರಿ? ದಯವಿಟ್ಟು ನನಗೆ ಒಂದು ಲೋಟ ನೀರು ಕೊಡಿ. ಇಂದು ಗಾಳಿ ತುಂಬಾ ತಂಪಾಗಿದೆ. ನಾನು ಪ್ರತಿದಿನ ಪುಸ್ತಕ ಓದುತ್ತೇನೆ.',
+    demoTranscripts: [
+      {
+        label: 'Clear Kannada Phrases (Demo)',
+        description: 'Reads everyday Kannada sentences cleanly',
+        transcript: 'ಶುಭೋದಯ ನೀವು ಹೇಗಿದ್ದೀರಿ ದಯವಿಟ್ಟು ನನಗೆ ಒಂದು ಲೋಟ ನೀರು ಕೊಡಿ ಇಂದು ಗಾಳಿ ತುಂಬಾ ತಂಪಾಗಿದೆ ನಾನು ಪ್ರತಿದಿನ ಪುಸ್ತಕ ಓದುತ್ತೇನೆ',
+        durationSeconds: 24,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-kn-phr-1',
+        questionNative: 'ಇಂದು ಗಾಳಿ ಹೇಗಿದೆ?',
+        questionEn: 'How is the breeze today?',
+        expectedKeywords: ['ತಂಪಾಗಿದೆ', 'cool'],
+        sampleAnswerNative: 'ಇಂದು ಗಾಳಿ ತುಂಬಾ ತಂಪಾಗಿದೆ.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-kn-g3-rain',
+    title: 'ಮಳೆ ಮತ್ತು ಹಸಿರು',
+    titleEn: 'Rain and Green Fields',
+    grade: 3,
+    language: 'kn-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 52,
+    text: 'ಆಕಾಶದಲ್ಲಿ ಕಪ್ಪು ಮೋಡಗಳು ಕಾಣಿಸಿಕೊಂಡವು. ಸ್ವಲ್ಪ ಹೊತ್ತಿನಲ್ಲಿ ಜಿಟಿಜಿಟಿ ಮಳೆ ಶುರುವಾಯಿತು. ರೈತರು ಸಂತೋಷದಿಂದ ಹೊಲಗಳಲ್ಲಿ ಬೀಜ ಬಿತ್ತಿದರು. ಸುತ್ತಲೂ ಹಸಿರು ಹರಡಿತು.',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Kannada (Demo)',
+        description: 'Substitutes ಕಾಣಿಸಿಕೊಂಡವು',
+        transcript: 'ಆಕಾಶದಲ್ಲಿ ಕಪ್ಪು ಮೋಡಗಳು ಬಂದವು ಸ್ವಲ್ಪ ಹೊತ್ತಿನಲ್ಲಿ ಜಿಟಿಜಿಟಿ ಮಳೆ ಶುರುವಾಯಿತು ರೈತರು ಸಂತೋಷದಿಂದ ಹೊಲಗಳಲ್ಲಿ ಬೀಜ ಬಿತ್ತಿದರು ಸುತ್ತಲೂ ಹಸಿರು ಹರಡಿತು',
+        durationSeconds: 47,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-kn-rain-1',
+        questionNative: 'ರೈತರು ಹೊಲಗಳಲ್ಲಿ ಏನು ಬಿತ್ತಿದರು?',
+        questionEn: 'What did the farmers sow in the fields?',
+        expectedKeywords: ['ಬೀಜ', 'seeds'],
+        sampleAnswerNative: 'ರೈತರು ಹೊಲಗಳಲ್ಲಿ ಬೀಜ ಬಿತ್ತಿದರು.',
+      },
+    ],
+  }),
 
   // MALAYALAM (ml-IN)
   makePassage({
@@ -605,6 +1037,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
         questionEn: 'What did Meera pour on the plants?',
         expectedKeywords: ['വെള്ളം', 'water'],
         sampleAnswerNative: 'മീര ചെടികൾക്ക് വെള്ളം ഒഴിച്ചു.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-ml-g1-phrases',
+    title: 'ദൈനംദിന ലളിത വാക്യങ്ങൾ',
+    titleEn: 'Everyday Malayalam Phrases',
+    grade: 1,
+    language: 'ml-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 26,
+    text: 'സുപ്രഭാതം, സുഖമാണോ? ദയവായി എനിക്ക് കുറച്ച് വെള്ളം തരാമോ? ഇന്ന് നല്ല തെളിഞ്ഞ ആകാശമാണ്. ഞാൻ ദിവസവും പുതിയ കഥകൾ വായിക്കുന്നു.',
+    demoTranscripts: [
+      {
+        label: 'Clear Malayalam Phrases (Demo)',
+        description: 'Reads everyday Malayalam phrases clearly',
+        transcript: 'സുപ്രഭാതം സുഖമാണോ ദയവായി എനിക്ക് കുറച്ച് വെള്ളം തരാമോ ഇന്ന് നല്ല തെളിഞ്ഞ ആകാശമാണ് ഞാൻ ദിവസവും പുതിയ കഥകൾ വായിക്കുന്നു',
+        durationSeconds: 25,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-ml-phr-1',
+        questionNative: 'ഞാൻ ദിവസവും എന്താണ് വായിക്കുന്നത്?',
+        questionEn: 'What do I read every day?',
+        expectedKeywords: ['കഥകൾ', 'stories'],
+        sampleAnswerNative: 'ഞാൻ ദിവസവും പുതിയ കഥകൾ വായിക്കുന്നു.',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-ml-g3-boat',
+    title: 'കായലിലെ വള്ളം',
+    titleEn: 'Boat on the Backwaters',
+    grade: 3,
+    language: 'ml-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 54,
+    text: 'ഗ്രാമത്തിലെ കായലിലൂടെ ചെറിയൊരു വള്ളം തെന്നിനീങ്ങി. തീരത്തെ തെങ്ങുകൾ കാറ്റിൽ ആടി. വെള്ളത്തിൽ മീനുകൾ ചാടുന്നത് കണ്ട് കുട്ടികൾ കൈകൊട്ടി ചിരിച്ചു.',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Malayalam (Demo)',
+        description: 'Substitutes തെന്നിനീങ്ങി',
+        transcript: 'ഗ്രാമത്തിലെ കായലിലൂടെ ചെറിയൊരു വള്ളം പോയി തീരത്തെ തെങ്ങുകൾ കാറ്റിൽ ആടി വെള്ളത്തിൽ മീനുകൾ ചാടുന്നത് കണ്ട് കുട്ടികൾ കൈകൊട്ടി ചിരിച്ചു',
+        durationSeconds: 48,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-ml-boat-1',
+        questionNative: 'കുട്ടികൾ എന്തുകണ്ടാണ് കൈകൊട്ടി ചിരിച്ചത്?',
+        questionEn: 'What made the children clap and laugh?',
+        expectedKeywords: ['മീനുകൾ', 'fish'],
+        sampleAnswerNative: 'വെള്ളത്തിൽ മീനുകൾ ചാടുന്നത് കണ്ട് കുട്ടികൾ ചിരിച്ചു.',
       },
     ],
   }),
@@ -637,6 +1123,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
       },
     ],
   }),
+  makePassage({
+    id: 'pas-pa-g1-phrases',
+    title: 'ਰੋਜ਼ਾਨਾ ਸੌਖੇ ਵਾਕ',
+    titleEn: 'Everyday Punjabi Phrases',
+    grade: 1,
+    language: 'pa-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 25,
+    text: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਤੁਹਾਡਾ ਦਿਨ ਸ਼ੁਭ ਹੋਵੇ। ਕਿਰਪਾ ਕਰਕੇ ਮੈਨੂੰ ਇੱਕ ਗਲਾਸ ਪਾਣੀ ਦਿਓ। ਅੱਜ ਮੌਸਮ ਬਹੁਤ ਵਧੀਆ ਹੈ। ਮੈਂ ਹਰ ਰੋਜ਼ ਕਿਤਾਬ ਪੜ੍ਹਦਾ ਹਾਂ।',
+    demoTranscripts: [
+      {
+        label: 'Clear Punjabi Phrases (Demo)',
+        description: 'Reads everyday Punjabi phrases clearly',
+        transcript: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਤੁਹਾਡਾ ਦਿਨ ਸ਼ੁਭ ਹੋਵੇ ਕਿਰਪਾ ਕਰਕੇ ਮੈਨੂੰ ਇੱਕ ਗਲਾਸ ਪਾਣੀ ਦਿਓ ਅੱਜ ਮੌਸਮ ਬਹੁਤ ਵਧੀਆ ਹੈ ਮੈਂ ਹਰ ਰੋਜ਼ ਕਿਤਾਬ ਪੜ੍ਹਦਾ ਹਾਂ',
+        durationSeconds: 23,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-pa-phr-1',
+        questionNative: 'ਮੈਂ ਹਰ ਰੋਜ਼ ਕੀ ਪੜ੍ਹਦਾ ਹਾਂ?',
+        questionEn: 'What do I read every day?',
+        expectedKeywords: ['ਕਿਤਾਬ', 'book'],
+        sampleAnswerNative: 'ਮੈਂ ਹਰ ਰੋਜ਼ ਕਿਤਾਬ ਪੜ੍ਹਦਾ ਹਾਂ।',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-pa-g3-kite',
+    title: 'ਅਸਮਾਨ ਵਿੱਚ ਪਤੰਗ',
+    titleEn: 'Kites in the Sky',
+    grade: 3,
+    language: 'pa-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 50,
+    text: 'ਐਤਵਾਰ ਨੂੰ ਤੇਜ਼ ਹਵਾ ਚੱਲ ਰਹੀ ਸੀ। ਬੱਚਿਆਂ ਨੇ ਛੱਤ ਉੱਤੇ ਰੰਗ-ਬਿਰੰਗੇ ਪਤੰਗ ਉਡਾਏ। ਨੀਲੇ ਅਸਮਾਨ ਵਿੱਚ ਉੱਡਦੇ ਪਤੰਗ ਪੰਛੀਆਂ ਵਾਂਗ ਲੱਗਦੇ ਸਨ। ਸਭ ਨੇ ਮਿਲ ਕੇ ਖੂਬ ਆਨੰਦ ਮਾਣਿਆ।',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Punjabi (Demo)',
+        description: 'Skips ਰੰਗ-ਬਿਰੰਗੇ',
+        transcript: 'ਐਤਵਾਰ ਨੂੰ ਤੇਜ਼ ਹਵਾ ਚੱਲ ਰਹੀ ਸੀ ਬੱਚਿਆਂ ਨੇ ਛੱਤ ਉੱਤੇ ਪਤੰਗ ਉਡਾਏ ਨੀਲੇ ਅਸਮਾਨ ਵਿੱਚ ਉੱਡਦੇ ਪਤੰਗ ਪੰਛੀਆਂ ਵਾਂਗ ਲੱਗਦੇ ਸਨ ਸਭ ਨੇ ਮਿਲ ਕੇ ਖੂਬ ਆਨੰਦ ਮਾਣਿਆ',
+        durationSeconds: 45,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-pa-kite-1',
+        questionNative: 'ਬੱਚਿਆਂ ਨੇ ਪਤੰਗ ਕਿੱਥੇ ਉਡਾਏ?',
+        questionEn: 'Where did the children fly kites?',
+        expectedKeywords: ['ਛੱਤ', 'roof'],
+        sampleAnswerNative: 'ਬੱਚਿਆਂ ਨੇ ਛੱਤ ਉੱਤੇ ਪਤੰਗ ਉਡਾਏ।',
+      },
+    ],
+  }),
 
   // URDU (ur-IN)
   makePassage({
@@ -663,6 +1203,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
         questionEn: 'What was sitting on the flowers?',
         expectedKeywords: ['تتلی', 'butterfly'],
         sampleAnswerNative: 'پھولوں پر ایک خوبصورت تتلی بیٹھی تھی۔',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-ur-g1-phrases',
+    title: 'روزمرہ کے آسان جملے',
+    titleEn: 'Everyday Urdu Phrases',
+    grade: 1,
+    language: 'ur-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 25,
+    text: 'آداب، آپ کیسے ہیں؟ براہ کرم مجھے ایک گلاس پانی دیجیے۔ آج موسم بہت خوشگوار ہے۔ میں روزانہ وقت پر کتاب پڑھتا ہوں۔',
+    demoTranscripts: [
+      {
+        label: 'Clear Urdu Phrases (Demo)',
+        description: 'Reads everyday Urdu phrases smoothly',
+        transcript: 'آداب آپ کیسے ہیں براہ کرم مجھے ایک گلاس پانی دیجیے آج موسم بہت خوشگوار ہے میں روزانہ وقت پر کتاب پڑھتا ہوں',
+        durationSeconds: 24,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-ur-phr-1',
+        questionNative: 'آج موسم کیسا ہے؟',
+        questionEn: 'How is the weather today?',
+        expectedKeywords: ['خوشگوار', 'pleasant'],
+        sampleAnswerNative: 'آج موسم بہت خوشگوار ہے۔',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-ur-g3-books',
+    title: 'اسکول کا کتب خانہ',
+    titleEn: 'The School Library',
+    grade: 3,
+    language: 'ur-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 50,
+    text: 'ہمارے اسکول میں ایک روشن اور صاف کتب خانہ ہے۔ یہاں کہانیوں، سائنس اور نظموں کی کئی کتابیں رکھی ہیں۔ تمام بچے دوپہر کے وقفے میں مل کر پڑھتے ہیں۔',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Urdu (Demo)',
+        description: 'Skips روشن اور',
+        transcript: 'ہمارے اسکول میں ایک صاف کتب خانہ ہے یہاں کہانیوں سائنس اور نظموں کی کئی کتابیں رکھی ہیں تمام بچے دوپہر کے وقفے میں مل کر پڑھتے ہیں',
+        durationSeconds: 45,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-ur-lib-1',
+        questionNative: 'بچے کتب خانے میں کب پڑھتے ہیں؟',
+        questionEn: 'When do the children read in the library?',
+        expectedKeywords: ['دوپہر', 'وقفے', 'afternoon'],
+        sampleAnswerNative: 'بچے دوپہر کے وقفے میں مل کر پڑھتے ہیں۔',
       },
     ],
   }),
@@ -695,6 +1289,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
       },
     ],
   }),
+  makePassage({
+    id: 'pas-or-g1-phrases',
+    title: 'ଦୈନନ୍ଦିନ ସରଳ ବାକ୍ୟ',
+    titleEn: 'Everyday Odia Phrases',
+    grade: 1,
+    language: 'or-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 25,
+    text: 'ନମସ୍କାର, ଆପଣ କେମିତି ଅଛନ୍ତି? ଦୟାକରି ମୋତେ ଟିକେ ପାଣି ଦିଅନ୍ତୁ। ଆଜି ଆକାଶ ବହୁତ ନିର୍ମଳ ଅଛି। ମୁଁ ପ୍ରତିଦିନ ମନ ଦେଇ ବହି ପଢ଼େ।',
+    demoTranscripts: [
+      {
+        label: 'Clear Odia Phrases (Demo)',
+        description: 'Reads everyday Odia phrases clearly',
+        transcript: 'ନମସ୍କାର ଆପଣ କେମିତି ଅଛନ୍ତି ଦୟାକରି ମୋତେ ଟିକେ ପାଣି ଦିଅନ୍ତୁ ଆଜି ଆକାଶ ବହୁତ ନିର୍ମଳ ଅଛି ମୁଁ ପ୍ରତିଦିନ ମନ ଦେଇ ବହି ପଢ଼େ',
+        durationSeconds: 24,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-or-phr-1',
+        questionNative: 'ଆଜି ଆକାଶ କିପରି ଅଛି?',
+        questionEn: 'How is the sky today?',
+        expectedKeywords: ['ନିର୍ମଳ', 'clear'],
+        sampleAnswerNative: 'ଆଜି ଆକାଶ ବହୁତ ନିର୍ମଳ ଅଛି।',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-or-g2-rain',
+    title: 'ବର୍ଷା ଓ ସବୁଜ କ୍ଷେତ',
+    titleEn: 'Rain and Green Fields',
+    grade: 3,
+    language: 'or-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 50,
+    text: 'ଆକାଶରେ କଳା ମେଘ ଘୋଟି ଆସିଲା। ଥଣ୍ଡା ପବନ ବହିବା ପରେ ଝିପିଝିପି ବର୍ଷା ଆରମ୍ଭ ହେଲା। ବର୍ଷା ପାଣି ପାଇ ଗାଁର ସବୁ କ୍ଷେତ ସବୁଜ ଦେଖାଗଲା।',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Odia (Demo)',
+        description: 'Skips ଝିପିଝିପି',
+        transcript: 'ଆକାଶରେ କଳା ମେଘ ଘୋଟି ଆସିଲା ଥଣ୍ଡା ପବନ ବହିବା ପରେ ବର୍ଷା ଆରମ୍ଭ ହେଲା ବର୍ଷା ପାଣି ପାଇ ଗାଁର ସବୁ କ୍ଷେତ ସବୁଜ ଦେଖାଗଲା',
+        durationSeconds: 44,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-or-rain-1',
+        questionNative: 'ବର୍ଷା ପାଣି ପାଇ କ୍ଷେତ କିପରି ଦେଖାଗଲା?',
+        questionEn: 'How did the fields look after the rain?',
+        expectedKeywords: ['ସବୁଜ', 'green'],
+        sampleAnswerNative: 'ବର୍ଷା ପାଣି ପାଇ କ୍ଷେତ ସବୁଜ ଦେଖାଗଲା।',
+      },
+    ],
+  }),
 
   // ASSAMESE (as-IN)
   makePassage({
@@ -724,6 +1372,60 @@ export const INITIAL_PASSAGES: ReadingPassage[] = [
       },
     ],
   }),
+  makePassage({
+    id: 'pas-as-g1-phrases',
+    title: 'দৈনন্দিন সহজ বাক্য',
+    titleEn: 'Everyday Assamese Phrases',
+    grade: 1,
+    language: 'as-IN',
+    difficulty: 'Easy',
+    estimatedSeconds: 25,
+    text: 'সুপ্ৰভাত, আপুনি কেনে আছে? অনুগ্ৰহ কৰি মোক অলপ পানী দিয়ক। আজি বতৰটো বৰ ধুনীয়া। মই প্ৰতিদিনে মনোযোগেৰে কিতাপ পঢ়োঁ।',
+    demoTranscripts: [
+      {
+        label: 'Clear Assamese Phrases (Demo)',
+        description: 'Reads everyday Assamese phrases cleanly',
+        transcript: 'সুপ্ৰভাত আপুনি কেনে আছে অনুগ্ৰহ কৰি মোক অলপ পানী দিয়ক আজি বতৰটো বৰ ধুনীয়া মই প্ৰতিদিনে মনোযোগেৰে কিতাপ পঢ়োঁ',
+        durationSeconds: 24,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-as-phr-1',
+        questionNative: 'আজি বতৰটো কেনেকুৱা?',
+        questionEn: 'How is the weather today?',
+        expectedKeywords: ['ধুনীয়া', 'pleasant', 'nice'],
+        sampleAnswerNative: 'আজি বতৰটো বৰ ধুনীয়া।',
+      },
+    ],
+  }),
+  makePassage({
+    id: 'pas-as-g3-river',
+    title: 'নৈৰ পাৰৰ চৰাই',
+    titleEn: 'Birds by the River',
+    grade: 3,
+    language: 'as-IN',
+    difficulty: 'Medium',
+    estimatedSeconds: 50,
+    text: 'আমাৰ গাঁৱৰ কাষেদি এখন সুন্দৰ নৈ বৈ গৈছে। ৰাতিপুৱা নৈৰ পাৰত বগা বগলী উৰি ফুৰে। কহুঁৱা ফুলবোৰ মৃদু বতাহত হালিজালি নাচি থাকে।',
+    demoTranscripts: [
+      {
+        label: 'Grade 3 Assamese (Demo)',
+        description: 'Skips মৃদু',
+        transcript: 'আমাৰ গাঁৱৰ কাষেদি এখন সুন্দৰ নৈ বৈ গৈছে ৰাতিপুৱা নৈৰ পাৰত বগা বগলী উৰি ফুৰে কহুঁৱা ফুলবোৰ বতাহত হালিজালি নাচি থাকে',
+        durationSeconds: 45,
+      },
+    ],
+    comprehensionQuestions: [
+      {
+        id: 'cq-as-river-1',
+        questionNative: 'ৰাতিপুৱা নৈৰ পাৰত কি উৰি ফুৰে?',
+        questionEn: 'What flies by the river in the morning?',
+        expectedKeywords: ['বগলী', 'চৰাই', 'bird'],
+        sampleAnswerNative: 'ৰাতিপুৱা নৈৰ পাৰত বগা বগলী উৰি ফুৰে।',
+      },
+    ],
+  }),
 ];
 
 export const INITIAL_CLASSES: Classroom[] = [
@@ -734,6 +1436,8 @@ export const INITIAL_CLASSES: Classroom[] = [
     section: 'A',
     teacherName: 'Sunita Sharma',
     academicYear: '2026-27',
+    classCode: 'DEMO-2A',
+    assignedPassageIds: ['pas-g2-ravi', 'pas-en-g2-kite', 'pas-gu-g2-river', 'pas-mr-g2-garden', 'pas-or-g2-rain'],
     createdAt: '2026-06-15T09:00:00.000Z',
   },
   {
@@ -743,32 +1447,34 @@ export const INITIAL_CLASSES: Classroom[] = [
     section: 'B',
     teacherName: 'Sunita Sharma',
     academicYear: '2026-27',
+    classCode: 'DEMO-3B',
+    assignedPassageIds: ['pas-g3-tree', 'pas-bn-g3-boat', 'pas-ta-g3-rain', 'pas-pa-g3-kite'],
     createdAt: '2026-06-15T09:05:00.000Z',
   },
 ];
 
 export const INITIAL_STUDENTS: Student[] = [
-  { id: 'stu-01', studentCode: 'RS-201', name: 'Ravi Kumar', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Ramesh Kumar', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-02', studentCode: 'RS-202', name: 'Asha Devi', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Geeta Devi', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-03', studentCode: 'RS-203', name: 'Priya Verma', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Suresh Verma', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-04', studentCode: 'RS-204', name: 'Aman Yadav', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Manoj Yadav', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-05', studentCode: 'RS-205', name: 'Rohan Gupta', grade: 2, classId: 'cls-2a', preferredLanguage: 'en-IN', guardianName: 'Anita Gupta', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-06', studentCode: 'RS-206', name: 'Anjali Singh', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Rajesh Singh', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-07', studentCode: 'RS-207', name: 'Rahul Meena', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Kamlesh Meena', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-08', studentCode: 'RS-208', name: 'Kavya Patel', grade: 2, classId: 'cls-2a', preferredLanguage: 'gu-IN', guardianName: 'Bhavna Patel', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-09', studentCode: 'RS-209', name: 'Meera Joshi', grade: 2, classId: 'cls-2a', preferredLanguage: 'mr-IN', guardianName: 'Harish Joshi', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-10', studentCode: 'RS-210', name: 'Dev Chauhan', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Kavita Chauhan', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-11', studentCode: 'RS-211', name: 'Neha Tiwari', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Prakash Tiwari', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-12', studentCode: 'RS-212', name: 'Arjun Sahu', grade: 2, classId: 'cls-2a', preferredLanguage: 'or-IN', guardianName: 'Rekha Sahu', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-01', studentCode: 'RS-201', name: 'Ravi Kumar', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Ramesh Kumar', loginPin: '1234', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-02', studentCode: 'RS-202', name: 'Asha Devi', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Geeta Devi', loginPin: '2022', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-03', studentCode: 'RS-203', name: 'Priya Verma', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Suresh Verma', loginPin: '2023', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-04', studentCode: 'RS-204', name: 'Aman Yadav', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Manoj Yadav', loginPin: '2024', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-05', studentCode: 'RS-205', name: 'Rohan Gupta', grade: 2, classId: 'cls-2a', preferredLanguage: 'en-IN', guardianName: 'Anita Gupta', loginPin: '2025', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-06', studentCode: 'RS-206', name: 'Anjali Singh', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Rajesh Singh', loginPin: '2026', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-07', studentCode: 'RS-207', name: 'Rahul Meena', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Kamlesh Meena', loginPin: '2027', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-08', studentCode: 'RS-208', name: 'Kavya Patel', grade: 2, classId: 'cls-2a', preferredLanguage: 'gu-IN', guardianName: 'Bhavna Patel', loginPin: '2028', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-09', studentCode: 'RS-209', name: 'Meera Joshi', grade: 2, classId: 'cls-2a', preferredLanguage: 'mr-IN', guardianName: 'Harish Joshi', loginPin: '2029', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-10', studentCode: 'RS-210', name: 'Dev Chauhan', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Kavita Chauhan', loginPin: '2030', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-11', studentCode: 'RS-211', name: 'Neha Tiwari', grade: 2, classId: 'cls-2a', preferredLanguage: 'hi-IN', guardianName: 'Prakash Tiwari', loginPin: '2031', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-12', studentCode: 'RS-212', name: 'Arjun Sahu', grade: 2, classId: 'cls-2a', preferredLanguage: 'or-IN', guardianName: 'Rekha Sahu', loginPin: '2032', createdAt: '2026-06-20T08:00:00Z' },
 
-  { id: 'stu-13', studentCode: 'RS-301', name: 'Pooja Kumari', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Dinesh Prasad', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-14', studentCode: 'RS-302', name: 'Kabir Das', grade: 3, classId: 'cls-3b', preferredLanguage: 'bn-IN', guardianName: 'Meena Das', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-15', studentCode: 'RS-303', name: 'Tanya Mishra', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Alok Mishra', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-16', studentCode: 'RS-304', name: 'Vikram Rawat', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Suman Rawat', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-17', studentCode: 'RS-305', name: 'Sita Ram', grade: 3, classId: 'cls-3b', preferredLanguage: 'ta-IN', guardianName: 'Gopal Ram', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-18', studentCode: 'RS-306', name: 'Mohit Thakur', grade: 3, classId: 'cls-3b', preferredLanguage: 'pa-IN', guardianName: 'Asha Thakur', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-19', studentCode: 'RS-307', name: 'Nisha Bharti', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Vinod Bharti', createdAt: '2026-06-20T08:00:00Z' },
-  { id: 'stu-20', studentCode: 'RS-308', name: 'Deepak Sharma', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Lata Sharma', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-13', studentCode: 'RS-301', name: 'Pooja Kumari', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Dinesh Prasad', loginPin: '3031', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-14', studentCode: 'RS-302', name: 'Kabir Das', grade: 3, classId: 'cls-3b', preferredLanguage: 'bn-IN', guardianName: 'Meena Das', loginPin: '3032', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-15', studentCode: 'RS-303', name: 'Tanya Mishra', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Alok Mishra', loginPin: '3033', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-16', studentCode: 'RS-304', name: 'Vikram Rawat', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Suman Rawat', loginPin: '3034', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-17', studentCode: 'RS-305', name: 'Sita Ram', grade: 3, classId: 'cls-3b', preferredLanguage: 'ta-IN', guardianName: 'Gopal Ram', loginPin: '3035', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-18', studentCode: 'RS-306', name: 'Mohit Thakur', grade: 3, classId: 'cls-3b', preferredLanguage: 'pa-IN', guardianName: 'Asha Thakur', loginPin: '3036', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-19', studentCode: 'RS-307', name: 'Nisha Bharti', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Vinod Bharti', loginPin: '3037', createdAt: '2026-06-20T08:00:00Z' },
+  { id: 'stu-20', studentCode: 'RS-308', name: 'Deepak Sharma', grade: 3, classId: 'cls-3b', preferredLanguage: 'hi-IN', guardianName: 'Lata Sharma', loginPin: '3038', createdAt: '2026-06-20T08:00:00Z' },
 ];
 
 function daysAgoIso(days: number): string {

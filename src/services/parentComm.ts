@@ -1,4 +1,5 @@
 import { LanguageCode, ReadingAssessment, Student } from '../types';
+import { getAuthHeaders, getAuthToken } from './apiAuth';
 
 export function generateParentUpdateText(
   student: Student,
@@ -168,9 +169,34 @@ export function speakParentMessage(
 
   const playViaServerTts = async () => {
     try {
+      if (!getAuthToken()) {
+        // Fallback to any available browser speech synthesis when unauthenticated on login screen
+        if ('speechSynthesis' in window) {
+          const fallbackVoice = voices[0];
+          const utterance = new SpeechSynthesisUtterance(text);
+          if (fallbackVoice) utterance.voice = fallbackVoice;
+          utterance.lang = language;
+          utterance.rate = rate;
+          utterance.onend = () => {
+            if (!cancelled) onEnd?.();
+          };
+          utterance.onerror = () => {
+            if (!cancelled) {
+              onError?.(`Sign in to play cloud voice audio for ${language}.`);
+              onEnd?.();
+            }
+          };
+          window.speechSynthesis.speak(utterance);
+          return;
+        }
+        onError?.(`Sign in to use Read Saathi voice playback for ${language}.`);
+        onEnd?.();
+        return;
+      }
+
       const resp = await fetch('/api/tts', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ text, language }),
       });
 

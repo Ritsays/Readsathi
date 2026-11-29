@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -6,13 +6,17 @@ import {
   Mic,
   Printer,
   User,
-  Volume2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { SUPPORTED_LANGUAGES } from '../../data/seedData';
 import { getReadingStatusFromAccuracy } from '../../services/assessmentEngine';
-import { getAudioRecording } from '../../services/storage';
+import {
+  PrintableReportPayload,
+  attemptPrintWithFallback,
+} from '../../services/printReport';
 import { WordMatchStatus } from '../../types';
+import { AudioReadingPlayer } from '../shared/AudioReadingPlayer';
+import { PrintPreviewModal } from '../shared/PrintPreviewModal';
 import { StatusIndicator } from '../shared/StatusIndicator';
 
 export const AssessmentReports: React.FC = () => {
@@ -47,28 +51,8 @@ export const AssessmentReports: React.FC = () => {
   );
   const isRtl = Boolean(langInfo?.rtl);
 
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [savedBanner, setSavedBanner] = useState<boolean>(false);
-
-  useEffect(() => {
-    let mounted = true;
-    let url: string | null = null;
-    setAudioUrl(null);
-
-    if (activeAssessment?.hasAudioRecording) {
-      getAudioRecording(activeAssessment.id).then((blob) => {
-        if (mounted && blob && blob.size > 0) {
-          url = URL.createObjectURL(blob);
-          setAudioUrl(url);
-        }
-      });
-    }
-
-    return () => {
-      mounted = false;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [activeAssessment?.id, activeAssessment?.hasAudioRecording]);
+  const [printPreviewOpen, setPrintPreviewOpen] = useState<boolean>(false);
 
   const improvementSuggestions = useMemo(() => {
     if (!activeAssessment) return [];
@@ -102,14 +86,14 @@ export const AssessmentReports: React.FC = () => {
 
   if (!activeAssessment) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center">
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="rounded-2xl border border-dashed border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center">
+        <p className="text-sm text-[#64748B] dark:text-slate-400">
           No reading assessment reports yet. Record a student reading aloud to generate your first report.
         </p>
         <button
           type="button"
           onClick={() => setActiveSection('assess')}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] cursor-pointer"
         >
           <Mic className="h-4 w-4" aria-hidden="true" />
           <span>Start New Assessment</span>
@@ -119,6 +103,27 @@ export const AssessmentReports: React.FC = () => {
   }
 
   const status = getReadingStatusFromAccuracy(activeAssessment.accuracy);
+
+  const printablePayload: PrintableReportPayload = {
+    kind: 'assessment',
+    title: `${student?.name ?? 'Student'} — ${activeAssessment.passageTitle}`,
+    subtitle: `Grade ${activeAssessment.grade} · ${classroom?.name ?? 'Class'} · ${
+      langInfo ? `${langInfo.name} (${langInfo.nativeName})` : activeAssessment.language
+    }`,
+    printedAtLabel: `Printed ${new Date().toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })}`,
+    assessment: activeAssessment,
+    studentName: student?.name ?? 'Student',
+    className: classroom?.name ?? 'Class',
+    tips: improvementSuggestions,
+  };
+
+  const handlePrintClick = () => {
+    attemptPrintWithFallback(() => setPrintPreviewOpen(true));
+  };
 
   const getTokenClass = (s: WordMatchStatus) => {
     switch (s) {
@@ -140,10 +145,10 @@ export const AssessmentReports: React.FC = () => {
       {/* Top Bar */}
       <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#172033] dark:text-slate-100">
             Assessment Report
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
             Detailed fluency, word-level diagnostics, and acoustic review.
           </p>
         </div>
@@ -153,7 +158,7 @@ export const AssessmentReports: React.FC = () => {
             value={activeAssessment.id}
             onChange={(e) => openAssessmentReport(e.target.value)}
             aria-label="Select assessment report"
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:border-teal-600 focus:outline-none"
+            className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-[#172033] dark:text-slate-200 focus:border-[#0D9488] focus:outline-none"
           >
             {sortedAssessments.map((a) => {
               const stuName = students.find((s) => s.id === a.studentId)?.name ?? 'Student';
@@ -167,8 +172,8 @@ export const AssessmentReports: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            onClick={handlePrintClick}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Print Report</span>
@@ -176,17 +181,29 @@ export const AssessmentReports: React.FC = () => {
         </div>
       </div>
 
+      {/* Print Document Header */}
+      <div className="print-only border-b border-slate-300 pb-3 mb-4">
+        <div className="flex items-baseline justify-between">
+          <div className="font-display text-lg font-bold text-[#172033]">
+            Read Saathi — Reading Assessment Report
+          </div>
+          <div className="text-xs text-[#64748B]">
+            Printed {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+          </div>
+        </div>
+      </div>
+
       {/* Main Report Card */}
-      <div className="space-y-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-xs">
+      <div className="space-y-6 rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04)] print:border-0 print:shadow-none print:p-0">
         {/* Header Metadata */}
-        <div className="flex flex-col gap-4 border-b border-slate-100 dark:border-slate-800 pb-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-[#E8EDF2] dark:border-slate-800 pb-5 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] dark:text-slate-400">
               <span>Grade {activeAssessment.grade}</span>
               <span aria-hidden="true">·</span>
               <span>{classroom?.name ?? 'Class'}</span>
               <span aria-hidden="true">·</span>
-              <span className="font-medium text-teal-700 dark:text-teal-400">
+              <span className="font-medium text-[#0D9488] dark:text-teal-400">
                 {langInfo ? `${langInfo.name} (${langInfo.nativeName})` : activeAssessment.language}
               </span>
               <span aria-hidden="true">·</span>
@@ -205,7 +222,7 @@ export const AssessmentReports: React.FC = () => {
               <span>{activeAssessment.syncStatus}</span>
             </div>
 
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="mt-1.5 font-display text-2xl font-semibold text-[#172033] dark:text-slate-100">
               {student?.name ?? 'Student'} —{' '}
               <span className="font-hindi" dir={isRtl ? 'rtl' : 'ltr'}>
                 {activeAssessment.passageTitle}
@@ -219,37 +236,37 @@ export const AssessmentReports: React.FC = () => {
         </div>
 
         {/* Metrics Strip */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-          <div className="rounded-lg bg-slate-50 dark:bg-slate-800/70 p-4">
-            <div className="text-xs text-slate-500 dark:text-slate-400">Reading Accuracy</div>
-            <div className="mt-1 font-mono-num text-3xl font-bold text-teal-700 dark:text-teal-400">
+        <div className="print-avoid-break grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/70 p-3.5 sm:p-4">
+            <div className="text-xs text-[#64748B] dark:text-slate-400">Reading Accuracy</div>
+            <div className="mt-1 font-mono-num text-2xl sm:text-3xl font-semibold text-[#0D9488] dark:text-teal-400">
               {activeAssessment.accuracy}%
             </div>
           </div>
-          <div className="rounded-lg bg-slate-50 dark:bg-slate-800/70 p-4">
-            <div className="text-xs text-slate-500 dark:text-slate-400">Reading Speed</div>
-            <div className="mt-1 font-mono-num text-3xl font-bold text-slate-900 dark:text-slate-100">
+          <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/70 p-3.5 sm:p-4">
+            <div className="text-xs text-[#64748B] dark:text-slate-400">Reading Speed</div>
+            <div className="mt-1 font-mono-num text-2xl sm:text-3xl font-semibold text-[#172033] dark:text-slate-100">
               {activeAssessment.cwpm}
-              <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">
+              <span className="ml-1 text-xs font-normal text-[#64748B] dark:text-slate-400">
                 CWPM
               </span>
             </div>
           </div>
-          <div className="rounded-lg bg-slate-50 dark:bg-slate-800/70 p-4">
-            <div className="text-xs text-slate-500 dark:text-slate-400">Skipped Words</div>
-            <div className="mt-1 font-mono-num text-3xl font-bold text-rose-700 dark:text-rose-400">
+          <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/70 p-3.5 sm:p-4">
+            <div className="text-xs text-[#64748B] dark:text-slate-400">Skipped Words</div>
+            <div className="mt-1 font-mono-num text-2xl sm:text-3xl font-semibold text-[#EF4444] dark:text-rose-400">
               {activeAssessment.skippedWords}
             </div>
           </div>
-          <div className="rounded-lg bg-slate-50 dark:bg-slate-800/70 p-4">
-            <div className="text-xs text-slate-500 dark:text-slate-400">Substituted Words</div>
-            <div className="mt-1 font-mono-num text-3xl font-bold text-orange-700 dark:text-orange-400">
+          <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/70 p-3.5 sm:p-4">
+            <div className="text-xs text-[#64748B] dark:text-slate-400">Substituted Words</div>
+            <div className="mt-1 font-mono-num text-2xl sm:text-3xl font-semibold text-[#F59E0B] dark:text-orange-400">
               {activeAssessment.substitutedWords}
             </div>
           </div>
-          <div className="rounded-lg bg-slate-50 dark:bg-slate-800/70 p-4">
-            <div className="text-xs text-slate-500 dark:text-slate-400">Comprehension</div>
-            <div className="mt-1 font-mono-num text-3xl font-bold text-slate-900 dark:text-slate-100">
+          <div className="col-span-2 sm:col-span-1 rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/70 p-3.5 sm:p-4">
+            <div className="text-xs text-[#64748B] dark:text-slate-400">Comprehension</div>
+            <div className="mt-1 font-mono-num text-2xl sm:text-3xl font-semibold text-[#6366F1] dark:text-indigo-400">
               {activeAssessment.comprehensionScore !== undefined
                 ? `${activeAssessment.comprehensionScore}%`
                 : '—'}
@@ -257,24 +274,26 @@ export const AssessmentReports: React.FC = () => {
           </div>
         </div>
 
-        {/* Audio Replay if Available */}
-        {audioUrl && (
-          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <Volume2 className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              <span>Student Voice Recording Replay (Stored Locally on Device)</span>
-            </div>
-            <audio controls src={audioUrl} className="w-full" />
+        {/* Audio Replay (Authenticated Server Stream + Local IndexedDB Fallback) */}
+        {activeAssessment.hasAudioRecording && (
+          <div className="no-print">
+            <AudioReadingPlayer
+              assessmentId={activeAssessment.id}
+              hasAudioRecording={activeAssessment.hasAudioRecording}
+              fallbackDurationSeconds={activeAssessment.durationSeconds}
+              title="Student Voice Recording Replay"
+              variant="teacher"
+            />
           </div>
         )}
 
         {/* Word-Level Highlighted Passage */}
         <div>
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-semibold text-[#172033] dark:text-slate-100">
               Word-Level Passage Highlighting
             </h3>
-            <div className="flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap gap-3 text-xs text-[#64748B] dark:text-slate-400">
               <span>Green: Correct</span>
               <span>Red: Skipped</span>
               <span>Orange: Substituted</span>
@@ -284,12 +303,12 @@ export const AssessmentReports: React.FC = () => {
           </div>
           <div
             dir={isRtl ? 'rtl' : 'ltr'}
-            className="flex flex-wrap gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-950 p-5"
+            className="flex flex-wrap gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 p-5"
           >
             {activeAssessment.wordTokens.map((tok) => (
               <span
                 key={tok.id}
-                className={`rounded-md border px-2.5 py-1 font-hindi text-lg ${getTokenClass(
+                className={`rounded-lg border px-2.5 py-1 font-hindi text-lg ${getTokenClass(
                   tok.status
                 )}`}
               >
@@ -306,12 +325,12 @@ export const AssessmentReports: React.FC = () => {
 
         {/* Words Requiring Practice & Pronunciation Indicators */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-800 p-4">
+            <h3 className="text-sm font-semibold text-[#172033] dark:text-slate-100">
               Words Requiring Practice
             </h3>
             {activeAssessment.difficultWords.length === 0 ? (
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-xs text-[#64748B] dark:text-slate-400">
                 No difficult words flagged in this passage.
               </p>
             ) : (
@@ -319,7 +338,7 @@ export const AssessmentReports: React.FC = () => {
                 {activeAssessment.difficultWords.map((w) => (
                   <span
                     key={w}
-                    className="rounded-md border border-orange-200 dark:border-orange-800/70 bg-orange-50 dark:bg-orange-950/50 px-2.5 py-1 font-hindi text-sm font-medium text-orange-900 dark:text-orange-200"
+                    className="rounded-lg border border-orange-200 dark:border-orange-800/70 bg-orange-50 dark:bg-orange-950/50 px-2.5 py-1 font-hindi text-sm font-medium text-orange-900 dark:text-orange-200"
                   >
                     {w}
                   </span>
@@ -328,35 +347,35 @@ export const AssessmentReports: React.FC = () => {
             )}
 
             {activeAssessment.pronunciationReviewWords.length > 0 && (
-              <div className="mt-4 border-t border-slate-100 dark:border-slate-800 pt-3">
-                <div className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <div className="mt-4 border-t border-[#E8EDF2] dark:border-slate-800 pt-3">
+                <div className="text-xs font-medium text-[#172033] dark:text-slate-300">
                   Pronunciation / ASR Review Flags:
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-1.5" dir={isRtl ? 'rtl' : 'ltr'}>
                   {activeAssessment.pronunciationReviewWords.map((w) => (
                     <span
                       key={w}
-                      className="rounded bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 font-hindi text-xs text-amber-900 dark:text-amber-200"
+                      className="rounded-md bg-[#FEF3C7] dark:bg-amber-950/50 px-2 py-0.5 font-hindi text-xs text-[#92400E] dark:text-amber-200"
                     >
                       {w}
                     </span>
                   ))}
                 </div>
-                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-1.5 text-[11px] text-[#64748B] dark:text-slate-400">
                   {activeAssessment.acousticMetrics.accentFairnessNote}
                 </p>
               </div>
             )}
           </div>
 
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-800 p-4">
+            <h3 className="text-sm font-semibold text-[#172033] dark:text-slate-100">
               Fluency Indicators &amp; Improvement Suggestions
             </h3>
-            <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
+            <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-[#64748B] dark:text-slate-400">
               <div>
                 Acoustic Mode:{' '}
-                <span className="font-medium text-slate-900 dark:text-slate-100">
+                <span className="font-medium text-[#172033] dark:text-slate-100">
                   {activeAssessment.acousticMetrics.analysisMode === 'actual-audio'
                     ? 'Actual Audio'
                     : 'Unavailable (Demo)'}
@@ -364,19 +383,19 @@ export const AssessmentReports: React.FC = () => {
               </div>
               <div>
                 Rhythm:{' '}
-                <span className="font-medium text-slate-900 dark:text-slate-100">
+                <span className="font-medium text-[#172033] dark:text-slate-100">
                   {activeAssessment.acousticMetrics.rhythmConsistency}
                 </span>
               </div>
               <div>
                 Long Pauses:{' '}
-                <span className="font-mono-num font-medium text-slate-900 dark:text-slate-100">
+                <span className="font-mono-num font-medium text-[#172033] dark:text-slate-100">
                   {activeAssessment.acousticMetrics.pauseCount ?? 'Unavailable'}
                 </span>
               </div>
               <div>
                 Speaking Ratio:{' '}
-                <span className="font-mono-num font-medium text-slate-900 dark:text-slate-100">
+                <span className="font-mono-num font-medium text-[#172033] dark:text-slate-100">
                   {activeAssessment.acousticMetrics.speakingRatioPercent !== null
                     ? `${activeAssessment.acousticMetrics.speakingRatioPercent}%`
                     : 'Unavailable'}
@@ -384,7 +403,7 @@ export const AssessmentReports: React.FC = () => {
               </div>
             </div>
 
-            <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs text-slate-700 dark:text-slate-300">
+            <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs text-[#64748B] dark:text-slate-300">
               {improvementSuggestions.map((tip, i) => (
                 <li key={i}>{tip}</li>
               ))}
@@ -392,19 +411,19 @@ export const AssessmentReports: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-[11px] text-slate-400 dark:text-slate-500">
+        <p className="text-[11px] text-[#64748B] dark:text-slate-500">
           Note: Read Saathi metrics provide classroom formative guidance and are not standardized clinical or diagnostic reading scores.
         </p>
 
         {/* Action Buttons */}
-        <div className="no-print flex flex-wrap items-center gap-3 border-t border-slate-100 dark:border-slate-800 pt-5">
+        <div className="no-print flex flex-wrap items-center gap-3 border-t border-[#E8EDF2] dark:border-slate-800 pt-5">
           <button
             type="button"
             onClick={() => {
               setSavedBanner(true);
               setTimeout(() => setSavedBanner(false), 2500);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] cursor-pointer"
           >
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{savedBanner ? 'Assessment Saved!' : 'Save Assessment'}</span>
@@ -414,7 +433,7 @@ export const AssessmentReports: React.FC = () => {
             <button
               type="button"
               onClick={() => openStudentProfile(student.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EDF2] dark:border-slate-700 px-4 py-2 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
             >
               <User className="h-3.5 w-3.5" aria-hidden="true" />
               <span>View Student Progress</span>
@@ -424,7 +443,7 @@ export const AssessmentReports: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveSection('comprehension')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EDF2] dark:border-slate-700 px-4 py-2 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
           >
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Check Comprehension</span>
@@ -436,7 +455,7 @@ export const AssessmentReports: React.FC = () => {
               onClick={() =>
                 openParentUpdateForStudent(student.id, activeAssessment.id)
               }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EDF2] dark:border-slate-700 px-4 py-2 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
             >
               <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Generate Parent Update</span>
@@ -446,13 +465,20 @@ export const AssessmentReports: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveSection('assess')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EDF2] dark:border-slate-700 px-4 py-2 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
           >
             <Mic className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Start New Assessment</span>
           </button>
         </div>
       </div>
+
+      <PrintPreviewModal
+        open={printPreviewOpen}
+        payload={printablePayload}
+        filename={`read-saathi-report-${activeAssessment.id}.html`}
+        onClose={() => setPrintPreviewOpen(false)}
+      />
     </div>
   );
 };

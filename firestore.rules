@@ -68,7 +68,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'id', 'teacherId', 'name', 'grade', 'section', 'teacherName',
-          'academicYear', 'createdAtIso', 'createdAt', 'updatedAt'
+          'academicYear', 'classCode', 'assignedPassageIds', 'createdAtIso', 'createdAt', 'updatedAt'
         ])
         && data.id is string && data.id == classId && isValidId(data.id)
         && data.teacherId is string && data.teacherId == teacherId && isValidId(data.teacherId)
@@ -77,6 +77,8 @@ service cloud.firestore {
         && data.section is string && data.section.size() >= 1 && data.section.size() <= 20
         && data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120
         && data.academicYear is string && data.academicYear.size() >= 1 && data.academicYear.size() <= 30
+        && (!('classCode' in data) || (data.classCode is string && data.classCode.size() <= 24))
+        && (!('assignedPassageIds' in data) || (data.assignedPassageIds is list && data.assignedPassageIds.size() <= 50))
         && data.createdAtIso is string && data.createdAtIso.size() <= 40
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -90,7 +92,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'id', 'teacherId', 'studentCode', 'name', 'grade', 'classId',
           'preferredLanguage', 'guardianName', 'guardianPhone', 'notes',
-          'createdAtIso', 'createdAt', 'updatedAt'
+          'loginPin', 'assignedPassageIds', 'createdAtIso', 'createdAt', 'updatedAt'
         ])
         && data.id is string && data.id == studentId && isValidId(data.id)
         && data.teacherId is string && data.teacherId == teacherId && isValidId(data.teacherId)
@@ -102,6 +104,8 @@ service cloud.firestore {
         && data.guardianName is string && data.guardianName.size() <= 120
         && (!('guardianPhone' in data) || (data.guardianPhone is string && data.guardianPhone.size() <= 30))
         && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && (!('loginPin' in data) || (data.loginPin is string && data.loginPin.size() <= 16))
+        && (!('assignedPassageIds' in data) || (data.assignedPassageIds is list && data.assignedPassageIds.size() <= 50))
         && data.createdAtIso is string && data.createdAtIso.size() <= 40
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -208,6 +212,40 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidCustomPassage(data, teacherId, passageId) {
+      return data.keys().hasAll([
+          'id', 'teacherId', 'title', 'titleEn', 'grade', 'language', 'difficulty',
+          'estimatedSeconds', 'text', 'wordCount', 'demoTranscripts',
+          'comprehensionQuestions', 'isCustom', 'createdByRole', 'createdAtIso',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teacherId', 'title', 'titleEn', 'grade', 'language', 'difficulty',
+          'estimatedSeconds', 'text', 'wordCount', 'demoTranscripts',
+          'comprehensionQuestions', 'isCustom', 'createdByRole', 'createdAtIso',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == passageId && isValidId(data.id)
+        && data.teacherId is string && data.teacherId == teacherId && isValidId(data.teacherId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200
+        && data.grade is int && data.grade >= 1 && data.grade <= 5
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 16
+        && data.difficulty in ['Easy', 'Medium', 'Challenging']
+        && data.estimatedSeconds is number && data.estimatedSeconds >= 5 && data.estimatedSeconds <= 3600
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 8000
+        && data.wordCount is int && data.wordCount >= 1 && data.wordCount <= 2000
+        && data.demoTranscripts is list && data.demoTranscripts.size() <= 10
+        && (data.demoTranscripts.size() == 0 || data.demoTranscripts[0] is map)
+        && data.comprehensionQuestions is list && data.comprehensionQuestions.size() <= 20
+        && (data.comprehensionQuestions.size() == 0 || data.comprehensionQuestions[0] is map)
+        && data.isCustom is bool && data.isCustom == true
+        && data.createdByRole in ['teacher', 'student']
+        && data.createdAtIso is string && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     match /teachers/{teacherId} {
       // Strictly isolate PII (email, profile) to the owner only; never allow listing teachers
       allow get: if isValidId(teacherId) && isOwner(teacherId);
@@ -247,7 +285,7 @@ service cloud.firestore {
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'name', 'grade', 'section', 'teacherName', 'academicYear', 'updatedAt'
+            'name', 'grade', 'section', 'teacherName', 'academicYear', 'classCode', 'assignedPassageIds', 'updatedAt'
           ]);
         allow delete: if isValidId(teacherId) && isValidId(classId) && isVerifiedOwner(teacherId);
       }
@@ -270,7 +308,7 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'studentCode', 'name', 'grade', 'classId', 'preferredLanguage',
-            'guardianName', 'guardianPhone', 'notes', 'updatedAt'
+            'guardianName', 'guardianPhone', 'notes', 'loginPin', 'assignedPassageIds', 'updatedAt'
           ]);
         allow delete: if isValidId(teacherId) && isValidId(studentId) && isVerifiedOwner(teacherId);
       }
@@ -335,6 +373,33 @@ service cloud.firestore {
             'sharedDemo', 'sharedAt', 'messageText', 'updatedAt'
           ]);
         allow delete: if isValidId(teacherId) && isValidId(messageId) && isVerifiedOwner(teacherId);
+      }
+
+      match /passages/{passageId} {
+        allow get: if isValidId(teacherId) && isValidId(passageId) && isOwner(teacherId);
+        allow list: if isOwner(teacherId) && existing().teacherId == request.auth.uid;
+        allow create: if isValidId(teacherId) && isValidId(passageId)
+          && isVerifiedOwner(teacherId)
+          && (exists(/databases/$(database)/documents/teachers/$(teacherId)) || existsAfter(/databases/$(database)/documents/teachers/$(teacherId)))
+          && isValidCustomPassage(incoming(), teacherId, passageId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(teacherId) && isValidId(passageId)
+          && isVerifiedOwner(teacherId)
+          && isValidCustomPassage(incoming(), teacherId, passageId)
+          && incoming().id == existing().id
+          && incoming().teacherId == existing().teacherId
+          && incoming().isCustom == existing().isCustom
+          && incoming().createdByRole == existing().createdByRole
+          && incoming().createdAtIso == existing().createdAtIso
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'titleEn', 'grade', 'language', 'difficulty',
+            'estimatedSeconds', 'text', 'wordCount', 'demoTranscripts',
+            'comprehensionQuestions', 'updatedAt'
+          ]);
+        allow delete: if isValidId(teacherId) && isValidId(passageId) && isVerifiedOwner(teacherId);
       }
     }
   }

@@ -9,8 +9,18 @@
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     font-family: var(--font-body);
+    color-scheme: light;
+  }
+
+  .dark body {
+    color-scheme: dark;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -31,12 +41,206 @@
   }
 }
 
+/* Tactile Duolingo-inspired pressable button utility for Student Portal */
+.btn-tactile {
+  transition: transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease, filter 150ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .btn-tactile:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Clean modern SaaS light theme tokens & subtle focus styling */
+@layer base {
+  html:not(.dark) body {
+    background-color: #f8fafc;
+    color: #172033;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0d9488;
+    outline-offset: 2px;
+  }
+}
+
+/* Natural warm matte-charcoal dark theme harmonization across existing components
+   (eliminates cold AI-looking blue-slate #020617 / #0F172A and neon teal glows) */
+.dark .dark\:bg-slate-950 {
+  background-color: #141517 !important;
+}
+.dark .dark\:bg-slate-900,
+.dark .dark\:lg\:bg-slate-900 {
+  background-color: #1b1d20 !important;
+}
+.dark .dark\:bg-slate-900\/90 {
+  background-color: rgba(27, 29, 32, 0.94) !important;
+}
+.dark .dark\:bg-slate-900\/80 {
+  background-color: rgba(27, 29, 32, 0.88) !important;
+}
+.dark .dark\:bg-slate-800 {
+  background-color: #23262a !important;
+}
+.dark .dark\:bg-slate-800\/70,
+.dark .dark\:bg-slate-800\/60,
+.dark .dark\:bg-slate-800\/50,
+.dark .dark\:bg-slate-800\/40 {
+  background-color: rgba(35, 38, 42, 0.72) !important;
+}
+.dark .dark\:hover\:bg-slate-800:hover,
+.dark .dark\:hover\:bg-slate-800\/60:hover,
+.dark .dark\:hover\:bg-slate-800\/50:hover,
+.dark .dark\:hover\:bg-slate-700:hover,
+.dark .dark\:hover\:bg-slate-700\/80:hover {
+  background-color: #292d32 !important;
+}
+.dark .dark\:bg-slate-700 {
+  background-color: #2d3138 !important;
+}
+.dark .dark\:border-slate-800,
+.dark .dark\:lg\:border-slate-800,
+.dark .dark\:divide-slate-800 > :not(:last-child) {
+  border-color: #2c3036 !important;
+}
+.dark .dark\:border-slate-700,
+.dark .dark\:border-slate-600 {
+  border-color: #363b42 !important;
+}
+.dark .dark\:hover\:border-slate-700:hover {
+  border-color: #464c55 !important;
+}
+.dark .dark\:bg-teal-950\/70,
+.dark .dark\:bg-teal-950\/50,
+.dark .dark\:bg-teal-950\/40,
+.dark .dark\:bg-teal-950\/30 {
+  background-color: #1c2a28 !important;
+}
+.dark .dark\:border-teal-800,
+.dark .dark\:border-teal-800\/80,
+.dark .dark\:border-teal-900\/60 {
+  border-color: #294540 !important;
+}
+.dark .dark\:text-slate-100,
+.dark .dark\:text-white {
+  color: #ecebe6 !important;
+}
+.dark .dark\:text-slate-300,
+.dark .dark\:text-slate-200 {
+  color: #cbcac4 !important;
+}
+.dark .dark\:text-slate-400 {
+  color: #9398a0 !important;
+}
+.dark .dark\:text-slate-500 {
+  color: #70757e !important;
+}
+
+.print-only {
+  display: none;
+}
+
 @media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
   .no-print {
     display: none !important;
   }
-  body {
-    background-color: #FFFFFF !important;
-    color: #0F172A !important;
+
+  .print-only {
+    display: block !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #111827 !important;
+    min-height: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Ensure multi-page print never clips inside flex wrappers or scroll boxes */
+  .lg\:flex,
+  .md\:flex-row {
+    display: block !important;
+  }
+
+  .overflow-x-auto,
+  .overflow-y-auto,
+  .overflow-hidden {
+    overflow: visible !important;
+  }
+
+  /* Force clean light paper ink even if Dark Mode was enabled before clicking Print */
+  .dark .dark\:bg-slate-950,
+  .dark .dark\:bg-slate-900,
+  .dark .dark\:bg-slate-800,
+  .dark .dark\:bg-slate-800\/70,
+  .dark .dark\:bg-slate-800\/60,
+  .dark .dark\:bg-\[\#141517\],
+  .dark .dark\:bg-\[\#1B1D20\],
+  .dark .dark\:bg-\[\#23262A\],
+  .dark .dark\:bg-\[\#1E2124\] {
+    background-color: #ffffff !important;
+  }
+
+  .dark .dark\:text-slate-100,
+  .dark .dark\:text-slate-200,
+  .dark .dark\:text-slate-300,
+  .dark .dark\:text-white,
+  .dark .dark\:text-\[\#ECEBE6\],
+  .dark .dark\:text-\[\#CBCAC4\],
+  .dark .dark\:text-\[\#EFECE6\] {
+    color: #111827 !important;
+  }
+
+  .dark .dark\:text-slate-400,
+  .dark .dark\:text-slate-500,
+  .dark .dark\:text-\[\#9398A0\],
+  .dark .dark\:text-\[\#9CA1AA\] {
+    color: #4b5563 !important;
+  }
+
+  .dark .dark\:border-slate-800,
+  .dark .dark\:border-slate-700,
+  .dark .dark\:border-\[\#2C3036\],
+  .dark .dark\:border-\[\#3D3322\] {
+    border-color: #d1d5db !important;
+  }
+
+  /* Fit tables cleanly inside printable page width */
+  table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    border-collapse: collapse !important;
+  }
+
+  tr,
+  section,
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

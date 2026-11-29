@@ -92,6 +92,9 @@ export interface ReadingPassage {
     durationSeconds: number;
   }[];
   comprehensionQuestions: ComprehensionQuestion[];
+  isCustom?: boolean;
+  createdByRole?: 'teacher' | 'student';
+  createdAt?: string;
 }
 
 export interface Classroom {
@@ -101,6 +104,8 @@ export interface Classroom {
   section: string;
   teacherName: string;
   academicYear: string;
+  classCode?: string;
+  assignedPassageIds?: string[];
   createdAt: string;
 }
 
@@ -114,6 +119,8 @@ export interface Student {
   guardianName: string;
   guardianPhone?: string;
   notes?: string;
+  loginPin?: string;
+  assignedPassageIds?: string[];
   createdAt: string;
 }
 
@@ -171,16 +178,52 @@ export interface ParentMessage {
   sharedAt?: string;
 }
 
+export type UserRole = 'teacher' | 'student';
+
 export interface TeacherUser {
   uid: string;
   name: string;
   email: string;
+  username?: string;
   photoURL?: string;
   schoolName?: string;
   role?: string;
   cityState?: string;
   onboardingCompleted?: boolean;
-  authProvider: 'google' | 'school-demo';
+  authProvider: 'google' | 'password' | 'school-demo';
+}
+
+export interface StudentUser {
+  role: 'student';
+  studentId: string;
+  studentCode: string;
+  name: string;
+  grade: GradeLevel;
+  classId: string;
+  className: string;
+  classCode: string;
+  teacherId: string;
+  teacherName: string;
+  schoolName: string;
+  preferredLanguage: LanguageCode;
+  assignedPassageIds: string[];
+}
+
+export interface StudentBadge {
+  id: string;
+  title: string;
+  description: string;
+  earned: boolean;
+}
+
+export interface StudentPortalData {
+  student: StudentUser;
+  assessments: ReadingAssessment[];
+  practiceSessions: PracticeSession[];
+  recommendedWords: string[];
+  stars: number;
+  badges: StudentBadge[];
+  customPassages?: ReadingPassage[];
 }
 
 export interface TeacherSetupInput {
@@ -224,3 +267,10 @@ export type NavSection =
   | 'parents'
   | 'history'
   | 'settings';
+
+export type StudentNavSection = 'home' | 'read' | 'reports' | 'profile' | 'practice';
+
+export interface RouteGuardAlert {
+  message: string;
+  attemptedPath: string;
+}

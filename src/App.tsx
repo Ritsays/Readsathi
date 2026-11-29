@@ -5,9 +5,10 @@
 
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
-import { TeacherLogin } from './components/auth/TeacherLogin';
+import { AuthPortal } from './components/auth/AuthPortal';
 import { TeacherSetupModal } from './components/auth/TeacherSetupModal';
 import { AppShell } from './components/layout/AppShell';
+import { BRAND_LOGO_SRC } from './components/shared/BrandMark';
 import { TeacherDashboard } from './components/dashboard/TeacherDashboard';
 import { ClassManagement } from './components/classes/ClassManagement';
 import { StudentManagement } from './components/students/StudentManagement';
@@ -21,6 +22,12 @@ import { TeacherAssistant } from './components/assistant/TeacherAssistant';
 import { ParentCommunication } from './components/parents/ParentCommunication';
 import { AssessmentHistory } from './components/history/AssessmentHistory';
 import { SettingsView } from './components/settings/SettingsView';
+import { StudentShell } from './components/student-portal/StudentShell';
+import { StudentDashboard } from './components/student-portal/StudentDashboard';
+import { StudentReadingStudio } from './components/student-portal/StudentReadingStudio';
+import { StudentWordPractice } from './components/student-portal/StudentWordPractice';
+import { StudentProgressView } from './components/student-portal/StudentProgressView';
+import { StudentReportsView } from './components/student-portal/StudentReportsView';
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -41,18 +48,18 @@ class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FAF9F6] dark:bg-slate-950 flex items-center justify-center p-6">
-          <div className="max-w-md rounded-2xl border border-rose-200 dark:border-rose-900 bg-white dark:bg-slate-900 p-6 text-center">
-            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+        <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#141517] flex items-center justify-center p-6">
+          <div className="max-w-md rounded-2xl border border-[#EF4444]/30 dark:border-rose-900 bg-white dark:bg-[#1B1D20] p-6 text-center shadow-xs">
+            <h2 className="font-display text-lg font-semibold text-[#172033] dark:text-[#ECEBE6]">
               Something went wrong
             </h2>
-            <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 break-words">
+            <p className="mt-2 text-xs text-[#64748B] dark:text-[#9CA1AA] break-words">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+              className="mt-4 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] transition-colors cursor-pointer"
             >
               Reload Application
             </button>
@@ -64,8 +71,9 @@ class ErrorBoundary extends React.Component<
   }
 }
 
-const ActiveModuleRouter: React.FC = () => {
-  const { activeSection } = useApp();
+const TeacherModuleRouter: React.FC = () => {
+  const { activeSection, userRole } = useApp();
+  if (userRole !== 'teacher') return null;
 
   switch (activeSection) {
     case 'dashboard':
@@ -99,14 +107,39 @@ const ActiveModuleRouter: React.FC = () => {
   }
 };
 
+const StudentModuleRouter: React.FC = () => {
+  const { studentSection, userRole } = useApp();
+  if (userRole !== 'student') return null;
+
+  switch (studentSection) {
+    case 'home':
+      return <StudentDashboard />;
+    case 'read':
+      return <StudentReadingStudio />;
+    case 'reports':
+      return <StudentReportsView />;
+    case 'profile':
+      return <StudentProgressView />;
+    case 'practice':
+      return <StudentWordPractice />;
+    default:
+      return <StudentDashboard />;
+  }
+};
+
 const RootGate: React.FC = () => {
-  const { teacherUser, pendingGoogleUser, authReady } = useApp();
+  const { userRole, teacherUser, studentPortal, pendingGoogleUser, authReady } = useApp();
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] dark:bg-slate-950 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-600 dark:text-slate-300">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-teal-700 border-t-transparent" />
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#141517] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-[#64748B] dark:text-[#CBCAC4]">
+          <img
+            src={BRAND_LOGO_SRC}
+            alt="Read Saathi"
+            className="h-16 w-16 rounded-2xl border border-[#E8EDF2] dark:border-[#343941] bg-white object-contain p-1 shadow-xs"
+          />
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#0D9488] border-t-transparent" />
           <span className="text-xs font-medium">Loading Read Saathi...</span>
         </div>
       </div>
@@ -117,15 +150,23 @@ const RootGate: React.FC = () => {
     return <TeacherSetupModal />;
   }
 
-  if (!teacherUser) {
-    return <TeacherLogin />;
+  if (userRole === 'student' && studentPortal) {
+    return (
+      <StudentShell>
+        <StudentModuleRouter />
+      </StudentShell>
+    );
   }
 
-  return (
-    <AppShell>
-      <ActiveModuleRouter />
-    </AppShell>
-  );
+  if (userRole === 'teacher' && teacherUser) {
+    return (
+      <AppShell>
+        <TeacherModuleRouter />
+      </AppShell>
+    );
+  }
+
+  return <AuthPortal />;
 };
 
 export default function App() {

@@ -10,22 +10,46 @@ import {
 } from '../data/seedData';
 import { auth, googleProvider } from '../firebase';
 import {
+  deleteStudentCustomPassageOnServer,
+  exchangeFirebaseTokenForSession,
+  getAuthToken,
+  loginStudentWithPin,
+  loginTeacherWithPassword,
+  logoutOnServer,
+  registerTeacherWithPassword,
+  saveStudentCustomPassageToServer,
+  saveTeacherWorkspaceOnServer,
+  setAuthToken,
+  startDemoTeacherSessionOnServer,
+  submitStudentAssessmentToServer,
+  submitStudentPracticeToServer,
+  syncTeacherRosterOnServer,
+  uploadAssessmentAudio,
+} from '../services/apiAuth';
+import {
   clearTeacherWorkspaceInFirestore,
   createAssessmentInFirestore,
   createClassroomInFirestore,
+  createCustomPassageInFirestore,
   createParentMessageInFirestore,
   createPracticeSessionInFirestore,
   createStudentInFirestore,
   createTeacherProfile,
+  deleteCustomPassageInFirestore,
   fetchTeacherProfile,
   fetchTeacherWorkspace,
   TeacherProfileDoc,
   updateAssessmentInFirestore,
   updateClassroomInFirestore,
+  updateCustomPassageInFirestore,
   updateParentMessageInFirestore,
   updateStudentInFirestore,
   updateTeacherSettingsInFirestore,
 } from '../services/firestoreService';
+import {
+  normalizeTextForLanguage,
+  tokenizeWordsForLanguage,
+} from '../services/hindiNlp';
 import {
   clearAllLocalStorage,
   clearAudioRecordings,
@@ -41,29 +65,98 @@ import {
   AppSettings,
   Classroom,
   ComprehensionResponse,
+  DifficultyLevel,
+  GradeLevel,
   LanguageCode,
   NavSection,
   ParentMessage,
   PracticeSession,
   ReadingAssessment,
   ReadingPassage,
+  RouteGuardAlert,
   Student,
+  StudentNavSection,
+  StudentPortalData,
   TeacherSetupInput,
   TeacherUser,
+  UserRole,
 } from '../types';
 
+export interface CustomPassageInput {
+  title?: string;
+  titleEn?: string;
+  grade: GradeLevel;
+  language: LanguageCode;
+  difficulty: DifficultyLevel;
+  text: string;
+}
+
+const VALID_TEACHER_SECTIONS: NavSection[] = [
+  'dashboard',
+  'classes',
+  'students',
+  'assess',
+  'reports',
+  'heatmap',
+  'insights',
+  'practice',
+  'comprehension',
+  'assistant',
+  'parents',
+  'history',
+  'settings',
+];
+
+const VALID_STUDENT_SECTIONS: StudentNavSection[] = [
+  'home',
+  'read',
+  'reports',
+  'profile',
+  'practice',
+];
+
+function generateClassCode(grade: number, section: string): string {
+  const cleanSec = (section || 'A').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 2) || 'A';
+  const rand = Math.floor(100 + Math.random() * 900);
+  return `RS-${grade}${cleanSec}${rand}`;
+}
+
+function generateStudentPin(): string {
+  return String(Math.floor(1000 + Math.random() * 9000));
+}
+
 interface AppContextValue {
+  userRole: UserRole | null;
   teacherUser: TeacherUser | null;
+  studentPortal: StudentPortalData | null;
   pendingGoogleUser: TeacherUser | null;
   authReady: boolean;
   authError: string | null;
+  routeGuardAlert: RouteGuardAlert | null;
+  dismissRouteGuardAlert: () => void;
+  clearAuthError: () => void;
   signInWithGoogle: () => Promise<void>;
   completeTeacherSetup: (input: TeacherSetupInput) => Promise<void>;
+  signInTeacherPassword: (identifier: string, password: string) => Promise<boolean>;
+  registerTeacherPasswordAccount: (params: {
+    name: string;
+    email: string;
+    username: string;
+    password: string;
+    schoolName: string;
+    roleTitle?: string;
+  }) => Promise<boolean>;
   signInDemoTeacher: (
     name: string,
     schoolName?: string,
     includeSampleData?: boolean
-  ) => void;
+  ) => Promise<void>;
+  signInStudent: (
+    classCode: string,
+    studentCode: string,
+    pin: string
+  ) => Promise<boolean>;
+  signOutUser: () => Promise<void>;
   signOutTeacher: () => Promise<void>;
   classes: Classroom[];
   students: Student[];
@@ -74,11 +167,19 @@ interface AppContextValue {
   settings: AppSettings;
   isOnline: boolean;
   activeSection: NavSection;
+  studentSection: StudentNavSection;
+  studentPracticeWords: string[];
   selectedClassId: string | null;
   selectedStudentId: string | null;
   assessmentTargetStudentId: string | null;
   selectedAssessmentId: string | null;
+  studentTargetPassageId: string | null;
+  studentSelectedReportId: string | null;
   setActiveSection: (section: NavSection) => void;
+  setStudentSection: (section: StudentNavSection) => void;
+  openStudentReadingPassage: (passageId?: string) => void;
+  openStudentPracticeWords: (words?: string[]) => void;
+  openStudentReport: (assessmentId?: string) => void;
   toggleTheme: () => void;
   openClassDetail: (classId: string) => void;
   openStudentProfile: (studentId: string) => void;
@@ -105,15 +206,23 @@ interface AppContextValue {
   resetDemoData: () => Promise<void>;
   clearAllData: () => Promise<void>;
   pendingSyncCount: number;
+  submitStudentReading: (assessment: ReadingAssessment, audioBlob?: Blob | null) => Promise<void>;
+  submitStudentPractice: (session: PracticeSession) => Promise<void>;
+  updateStudentPreferredLangLocal: (lang: LanguageCode) => void;
+  addCustomPassage: (input: CustomPassageInput) => Promise<ReadingPassage>;
+  updateCustomPassage: (passage: ReadingPassage) => Promise<ReadingPassage>;
+  deleteCustomPassage: (passageId: string) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [teacherUser, setTeacherUser] = useState<TeacherUser | null>(null);
+  const [studentPortal, setStudentPortal] = useState<StudentPortalData | null>(null);
   const [pendingGoogleUser, setPendingGoogleUser] = useState<TeacherUser | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [routeGuardAlert, setRouteGuardAlert] = useState<RouteGuardAlert | null>(null);
 
   const [classes, setClasses] = useState<Classroom[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
@@ -127,6 +236,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+  const [studentSection, setStudentSection] = useState<StudentNavSection>('home');
+  const [studentTargetPassageId, setStudentTargetPassageId] = useState<string | null>(null);
+  const [studentSelectedReportId, setStudentSelectedReportId] = useState<string | null>(null);
+  const [studentPracticeWords, setStudentPracticeWords] = useState<string[]>([]);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [assessmentTargetStudentId, setAssessmentTargetStudentId] = useState<string | null>(null);
@@ -134,6 +247,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const loadedUidRef = useRef<string | null>(null);
   const preLoginLangRef = useRef<LanguageCode>('hi-IN');
+
+  const userRole: UserRole | null = studentPortal
+    ? 'student'
+    : teacherUser
+      ? 'teacher'
+      : null;
 
   const isOnline = browserOnline && !settings.offlineModeSimulated;
 
@@ -150,19 +269,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAssessmentTargetStudentId(null);
     setSelectedAssessmentId(null);
     setActiveSection('dashboard');
-    setSettings({
+    setSettings((prev) => ({
       ...DEFAULT_SETTINGS,
+      theme: prev.theme,
       defaultAssessmentLanguage: preserveLang || 'hi-IN',
       parentCommunicationLanguage: preserveLang || 'hi-IN',
-    });
+    }));
   };
 
-  // Keep track of pre-login language selection for onboarding defaults
   useEffect(() => {
-    if (!teacherUser) {
+    if (!teacherUser && !studentPortal) {
       preLoginLangRef.current = settings.defaultAssessmentLanguage;
     }
-  }, [teacherUser, settings.defaultAssessmentLanguage]);
+  }, [teacherUser, studentPortal, settings.defaultAssessmentLanguage]);
 
   // Sync Tailwind v4 .dark class on <html>
   useEffect(() => {
@@ -174,7 +293,80 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [settings.theme]);
 
-  // Listen to Firebase Auth state and load strictly isolated per-account data
+  // Keep URL hash synchronized with active role & section, and block cross-role hash tampering
+  useEffect(() => {
+    if (!authReady) return;
+
+    const expectedHash = studentPortal
+      ? `#/student/${studentSection}`
+      : teacherUser
+        ? `#/teacher/${activeSection}`
+        : '#/login';
+
+    if (window.location.hash !== expectedHash) {
+      window.history.replaceState(null, '', expectedHash);
+    }
+  }, [authReady, teacherUser, studentPortal, activeSection, studentSection]);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash || '';
+      if (!hash || hash === '#/' || hash === '#/login') return;
+
+      if (hash.startsWith('#/teacher/')) {
+        const target = hash.replace('#/teacher/', '') as NavSection;
+        if (studentPortal) {
+          setRouteGuardAlert({
+            attemptedPath: hash,
+            message:
+              'Teacher workspace is restricted to Teacher accounts. Returned to your Student Reading Zone.',
+          });
+          window.history.replaceState(null, '', `#/student/${studentSection}`);
+          return;
+        }
+        if (!teacherUser) {
+          setRouteGuardAlert({
+            attemptedPath: hash,
+            message: 'Please sign in as a Teacher to open the Teacher Dashboard.',
+          });
+          window.history.replaceState(null, '', '#/login');
+          return;
+        }
+        if (VALID_TEACHER_SECTIONS.includes(target)) {
+          setActiveSection(target);
+        }
+      } else if (hash.startsWith('#/student/')) {
+        const target = hash.replace('#/student/', '') as StudentNavSection;
+        if (teacherUser) {
+          setRouteGuardAlert({
+            attemptedPath: hash,
+            message:
+              'Student Reading Zone routes are separate from Teacher sessions. Sign out first to sign in as a student.',
+          });
+          window.history.replaceState(null, '', `#/teacher/${activeSection}`);
+          return;
+        }
+        if (!studentPortal) {
+          setRouteGuardAlert({
+            attemptedPath: hash,
+            message: 'Please sign in with your Class Code, Student ID, and PIN to open the Student Portal.',
+          });
+          window.history.replaceState(null, '', '#/login');
+          return;
+        }
+        if (target === ('progress' as unknown as StudentNavSection)) {
+          setStudentSection('reports');
+        } else if (VALID_STUDENT_SECTIONS.includes(target)) {
+          setStudentSection(target);
+        }
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [teacherUser, studentPortal, activeSection, studentSection]);
+
+  // Listen to Firebase Auth state for Google teacher sessions
   useEffect(() => {
     let active = true;
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
@@ -183,15 +375,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (fbUser) {
         setAuthReady(false);
         setAuthError(null);
+        setStudentPortal(null);
         saveDemoTeacherSession(null);
         resetInMemoryWorkspace(preLoginLangRef.current);
 
         try {
+          const idToken = await fbUser.getIdToken();
+          const exchanged = await exchangeFirebaseTokenForSession(idToken).catch(() => null);
+          if (!active) return;
+          if (exchanged?.token) {
+            setAuthToken(exchanged.token);
+          }
+
           const profile = await fetchTeacherProfile(fbUser.uid);
           if (!active) return;
 
           if (!profile || !profile.onboardingCompleted) {
-            // New Google account (or incomplete setup): show Teacher Account Setup modal
             setTeacherUser(null);
             setPendingGoogleUser({
               uid: fbUser.uid,
@@ -205,7 +404,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             return;
           }
 
-          // Existing verified teacher profile in Firestore — load ONLY this account's workspace
           const workspace = await fetchTeacherWorkspace(fbUser.uid);
           if (!active) return;
 
@@ -224,6 +422,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             externalAsrEndpoint: cached?.settings.externalAsrEndpoint ?? '',
           };
 
+          const ensuredClasses = workspace.classes.map((c) => ({
+            ...c,
+            classCode: c.classCode || generateClassCode(c.grade, c.section),
+          }));
+
           loadedUidRef.current = fbUser.uid;
           setPendingGoogleUser(null);
           setTeacherUser({
@@ -238,20 +441,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             authProvider: 'google',
           });
           setSettings(loadedSettings);
-          setClasses(workspace.classes);
+          setClasses(ensuredClasses);
           setStudents(workspace.students);
           setAssessments(workspace.assessments);
           setPracticeSessions(workspace.practiceSessions);
           setParentMessages(workspace.parentMessages);
-          setPassages(cached?.passages ?? INITIAL_PASSAGES);
-          setSelectedClassId(workspace.classes[0]?.id ?? null);
+          const remoteCustom = workspace.customPassages || [];
+          const remoteIds = new Set(remoteCustom.map((p) => p.id));
+          const localExtraCustom = (cached?.passages || []).filter(
+            (p) => p.isCustom && !remoteIds.has(p.id)
+          );
+          const seedIds = new Set([...remoteCustom, ...localExtraCustom].map((p) => p.id));
+          setPassages([
+            ...remoteCustom,
+            ...localExtraCustom,
+            ...INITIAL_PASSAGES.filter((p) => !seedIds.has(p.id)),
+          ]);
+          setSelectedClassId(ensuredClasses[0]?.id ?? null);
           setSelectedStudentId(workspace.students[0]?.id ?? null);
           setSelectedAssessmentId(
             workspace.assessments[workspace.assessments.length - 1]?.id ?? null
           );
         } catch (err) {
           if (!active) return;
-          // Offline fallback ONLY from this specific user's scoped cache (never demo/other account)
           const cached = loadFromLocalStorage(fbUser.uid, INITIAL_PASSAGES);
           if (cached && cached.settings.teacherName && cached.settings.schoolName) {
             loadedUidRef.current = fbUser.uid;
@@ -298,6 +510,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setPendingGoogleUser(null);
         const demo = loadDemoTeacherSession();
         if (demo) {
+          // Ensure server Bearer token is minted for restored local demo session
+          const serverDemo = await startDemoTeacherSessionOnServer({
+            name: demo.name,
+            schoolName: demo.schoolName,
+            includeSampleData: demo.uid === 'demo-teacher',
+          }).catch(() => null);
+          if (!active) return;
+          if (serverDemo?.token) {
+            setAuthToken(serverDemo.token);
+          }
+
           const cached = loadFromLocalStorage(demo.uid, INITIAL_PASSAGES);
           loadedUidRef.current = demo.uid;
           setTeacherUser(demo);
@@ -356,9 +579,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
-  // Persist workspace locally ONLY under the currently loaded account's UID
+  // Persist workspace locally & sync to backend for password teachers + student directory
   useEffect(() => {
     if (!teacherUser?.uid || loadedUidRef.current !== teacherUser.uid) return;
+
     saveToLocalStorage(teacherUser.uid, {
       classes,
       students,
@@ -368,8 +592,91 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       parentMessages,
       settings,
     });
+
+    const timer = window.setTimeout(() => {
+      if (teacherUser.authProvider === 'password') {
+        void saveTeacherWorkspaceOnServer({
+          classes,
+          students,
+          assessments,
+          practiceSessions,
+          parentMessages,
+          passages,
+          settings,
+        }).catch(() => {});
+      }
+
+      void syncTeacherRosterOnServer({
+        teacherName: teacherUser.name,
+        schoolName: settings.schoolName || teacherUser.schoolName || 'Primary School',
+        classes,
+        students,
+        assessments,
+        practiceSessions,
+        customPassages: passages.filter((p) => p.isCustom),
+      })
+        .then((res) => {
+          const pendingA = res.pendingStudentActivity?.assessments || [];
+          const pendingP = res.pendingStudentActivity?.practiceSessions || [];
+          const pendingC = res.pendingStudentActivity?.customPassages || [];
+          if (pendingA.length > 0) {
+            setAssessments((prev) => {
+              const ids = new Set(prev.map((a) => a.id));
+              const additions = pendingA.filter((a) => !ids.has(a.id));
+              if (additions.length === 0) return prev;
+              if (teacherUser.authProvider === 'google') {
+                additions.forEach((a) => {
+                  void createAssessmentInFirestore(teacherUser.uid, a).catch(() => {});
+                });
+              }
+              return [...prev, ...additions];
+            });
+          }
+          if (pendingP.length > 0) {
+            setPracticeSessions((prev) => {
+              const ids = new Set(prev.map((p) => p.id));
+              const additions = pendingP.filter((p) => !ids.has(p.id));
+              if (additions.length === 0) return prev;
+              if (teacherUser.authProvider === 'google') {
+                additions.forEach((p) => {
+                  void createPracticeSessionInFirestore(teacherUser.uid, p).catch(() => {});
+                });
+              }
+              return [...prev, ...additions];
+            });
+          }
+          if (pendingC.length > 0) {
+            setPassages((prev) => {
+              const map = new Map(prev.map((p) => [p.id, p]));
+              let changed = false;
+              for (const cp of pendingC) {
+                const existing = map.get(cp.id);
+                if (!existing || existing.text !== cp.text || existing.title !== cp.title) {
+                  map.set(cp.id, cp);
+                  changed = true;
+                  if (teacherUser.authProvider === 'google') {
+                    const fn = existing
+                      ? updateCustomPassageInFirestore
+                      : createCustomPassageInFirestore;
+                    void fn(teacherUser.uid, cp).catch(() => {});
+                  }
+                }
+              }
+              if (!changed) return prev;
+              const incomingIds = new Set(pendingC.map((p) => p.id));
+              return [
+                ...pendingC,
+                ...prev.filter((p) => !incomingIds.has(p.id)),
+              ];
+            });
+          }
+        })
+        .catch(() => {});
+    }, 350);
+
+    return () => window.clearTimeout(timer);
   }, [
-    teacherUser?.uid,
+    teacherUser,
     classes,
     students,
     assessments,
@@ -392,9 +699,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const signInWithGoogle = async () => {
     setAuthError(null);
+    setRouteGuardAlert(null);
     try {
       await signInWithPopup(auth, googleProvider);
-      // onAuthStateChanged handles profile lookup, setup modal, or workspace loading
     } catch (err) {
       const msg =
         err instanceof Error
@@ -438,6 +745,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         section: input.initialClassSection.trim() || 'A',
         teacherName: profileDoc.name,
         academicYear: '2026-27',
+        classCode: generateClassCode(
+          input.initialClassGrade,
+          input.initialClassSection.trim() || 'A'
+        ),
+        assignedPassageIds: [],
         createdAt: new Date().toISOString(),
       };
       await createClassroomInFirestore(pending.uid, firstClass);
@@ -457,6 +769,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     loadedUidRef.current = pending.uid;
+    setStudentPortal(null);
     setPendingGoogleUser(null);
     setClasses(createdClasses);
     setStudents([]);
@@ -483,19 +796,110 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
-  const signInDemoTeacher = (
+  const applyTeacherWorkspace = (
+    user: TeacherUser,
+    ws: {
+      classes?: Classroom[];
+      students?: Student[];
+      assessments?: ReadingAssessment[];
+      practiceSessions?: PracticeSession[];
+      parentMessages?: ParentMessage[];
+      passages?: ReadingPassage[];
+      settings?: Partial<AppSettings>;
+    } | null
+  ) => {
+    const cached = loadFromLocalStorage(user.uid, INITIAL_PASSAGES);
+    const source = ws && ((ws.classes?.length ?? 0) > 0 || (ws.students?.length ?? 0) > 0 || (ws.assessments?.length ?? 0) > 0)
+      ? ws
+      : cached;
+
+    loadedUidRef.current = user.uid;
+    setStudentPortal(null);
+    setPendingGoogleUser(null);
+    setTeacherUser(user);
+
+    const nextClasses = (source?.classes || []).map((c) => ({
+      ...c,
+      classCode: c.classCode || generateClassCode(c.grade, c.section),
+    }));
+    const nextStudents = source?.students || [];
+    const nextAssessments = source?.assessments || [];
+
+    setClasses(nextClasses);
+    setStudents(nextStudents);
+    setAssessments(nextAssessments);
+    setPracticeSessions(source?.practiceSessions || []);
+    setParentMessages(source?.parentMessages || []);
+    setPassages(source?.passages || INITIAL_PASSAGES);
+    setSettings((prev) => ({
+      ...DEFAULT_SETTINGS,
+      ...(source?.settings || {}),
+      theme: prev.theme,
+      teacherName: user.name,
+      schoolName: user.schoolName || (source?.settings?.schoolName as string) || 'My School',
+      defaultAssessmentLanguage:
+        (source?.settings?.defaultAssessmentLanguage as LanguageCode) || preLoginLangRef.current,
+    }));
+    setSelectedClassId(nextClasses[0]?.id ?? null);
+    setSelectedStudentId(nextStudents[0]?.id ?? null);
+    setSelectedAssessmentId(nextAssessments[nextAssessments.length - 1]?.id ?? null);
+    setActiveSection('dashboard');
+  };
+
+  const signInTeacherPassword = async (
+    identifier: string,
+    password: string
+  ): Promise<boolean> => {
+    setAuthError(null);
+    setRouteGuardAlert(null);
+    try {
+      const res = await loginTeacherWithPassword({ identifier, password });
+      setAuthToken(res.token);
+      saveDemoTeacherSession(null);
+      applyTeacherWorkspace(res.teacher, res.workspace);
+      return true;
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
+      return false;
+    }
+  };
+
+  const registerTeacherPasswordAccount = async (params: {
+    name: string;
+    email: string;
+    username: string;
+    password: string;
+    schoolName: string;
+    roleTitle?: string;
+  }): Promise<boolean> => {
+    setAuthError(null);
+    setRouteGuardAlert(null);
+    try {
+      const res = await registerTeacherWithPassword(params);
+      setAuthToken(res.token);
+      saveDemoTeacherSession(null);
+      applyTeacherWorkspace(res.teacher, res.workspace);
+      return true;
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to create teacher account.');
+      return false;
+    }
+  };
+
+  const signInDemoTeacher = async (
     name: string,
     schoolName?: string,
     includeSampleData = false
   ) => {
     setAuthError(null);
+    setRouteGuardAlert(null);
     const cleanName = name.trim() || (includeSampleData ? 'Sunita Sharma' : 'Teacher');
     const cleanSchool =
       schoolName?.trim() ||
       (includeSampleData ? DEMO_DEFAULT_SETTINGS.schoolName : 'My Primary School');
     const uid = includeSampleData ? 'demo-teacher' : 'local-teacher';
 
-    const user: TeacherUser = {
+    let user: TeacherUser = {
       uid,
       name: cleanName,
       email: includeSampleData ? 'demo@readsaathi.local' : 'local@readsaathi.local',
@@ -504,9 +908,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       authProvider: 'school-demo',
     };
 
+    try {
+      const srv = await startDemoTeacherSessionOnServer({
+        name: cleanName,
+        schoolName: cleanSchool,
+        includeSampleData,
+      });
+      setAuthToken(srv.token);
+      user = srv.teacher;
+    } catch {
+      // Offline fallback still permitted for local demo exploration
+    }
+
     const existing = loadFromLocalStorage(uid, INITIAL_PASSAGES);
     saveDemoTeacherSession(user);
     loadedUidRef.current = uid;
+    setStudentPortal(null);
     setPendingGoogleUser(null);
     setTeacherUser(user);
 
@@ -517,11 +934,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setPassages(existing.passages);
       setPracticeSessions(existing.practiceSessions);
       setParentMessages(existing.parentMessages);
-      setSettings({
+      setSettings((prev) => ({
         ...existing.settings,
+        theme: prev.theme,
         teacherName: cleanName,
         schoolName: cleanSchool,
-      });
+      }));
       setSelectedClassId(existing.classes[0]?.id ?? null);
       setSelectedStudentId(existing.students[0]?.id ?? null);
       setSelectedAssessmentId(
@@ -534,12 +952,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setPassages(INITIAL_PASSAGES);
       setPracticeSessions(INITIAL_PRACTICE_SESSIONS);
       setParentMessages(INITIAL_PARENT_MESSAGES);
-      setSettings({
+      setSettings((prev) => ({
         ...DEMO_DEFAULT_SETTINGS,
+        theme: prev.theme,
         teacherName: cleanName,
         schoolName: cleanSchool,
         defaultAssessmentLanguage: preLoginLangRef.current,
-      });
+      }));
       setSelectedClassId(INITIAL_CLASSES[0]?.id ?? null);
       setSelectedStudentId(INITIAL_STUDENTS[0]?.id ?? null);
       setSelectedAssessmentId(
@@ -552,13 +971,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setPassages(INITIAL_PASSAGES);
       setPracticeSessions([]);
       setParentMessages([]);
-      setSettings({
+      setSettings((prev) => ({
         ...DEFAULT_SETTINGS,
+        theme: prev.theme,
         teacherName: cleanName,
         schoolName: cleanSchool,
         defaultAssessmentLanguage: preLoginLangRef.current,
         parentCommunicationLanguage: preLoginLangRef.current,
-      });
+      }));
       setSelectedClassId(null);
       setSelectedStudentId(null);
       setSelectedAssessmentId(null);
@@ -566,21 +986,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActiveSection('dashboard');
   };
 
-  const signOutTeacher = async () => {
+  const signInStudent = async (
+    classCode: string,
+    studentCode: string,
+    pin: string
+  ): Promise<boolean> => {
+    setAuthError(null);
+    setRouteGuardAlert(null);
+    try {
+      const res = await loginStudentWithPin({ classCode, studentCode, pin });
+      // Strictly isolate student session: clear any teacher state before activating student portal
+      saveDemoTeacherSession(null);
+      setPendingGoogleUser(null);
+      setTeacherUser(null);
+      resetInMemoryWorkspace(res.portal.student.preferredLanguage);
+      setAuthToken(res.token);
+      setStudentPortal(res.portal);
+      setStudentSection('home');
+      setStudentTargetPassageId(null);
+      setStudentPracticeWords(res.portal.recommendedWords || []);
+      return true;
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : 'Could not log in. Check your Class Code, Student ID, and PIN.'
+      );
+      return false;
+    }
+  };
+
+  const signOutUser = async () => {
     saveDemoTeacherSession(null);
     setPendingGoogleUser(null);
     setTeacherUser(null);
+    setStudentPortal(null);
+    setRouteGuardAlert(null);
+    setAuthError(null);
+    await logoutOnServer();
     resetInMemoryWorkspace(preLoginLangRef.current);
     try {
       await signOut(auth);
     } catch {
-      // ignore if not firebase signed in
+      // ignore if not Firebase signed in
     }
   };
 
   const toggleTheme = () => {
-    updateSettings({
-      theme: settings.theme === 'dark' ? 'light' : 'dark',
+    setSettings((prev) => {
+      const nextTheme: 'dark' | 'light' = prev.theme === 'dark' ? 'light' : 'dark';
+      const next: AppSettings = { ...prev, theme: nextTheme };
+      if (teacherUser?.authProvider === 'google') {
+        void updateTeacherSettingsInFirestore(teacherUser.uid, next).catch(() => {});
+      }
+      return next;
     });
   };
 
@@ -604,6 +1063,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAssessmentTargetStudentId(null);
     }
     setActiveSection(section);
+  };
+
+  const openStudentReadingPassage = (passageId?: string) => {
+    setStudentTargetPassageId(passageId || null);
+    setStudentSection('read');
+  };
+
+  const openStudentPracticeWords = (words?: string[]) => {
+    if (words && words.length > 0) {
+      setStudentPracticeWords(words);
+    }
+    setStudentSection('practice');
+  };
+
+  const openStudentReport = (assessmentId?: string) => {
+    if (assessmentId) {
+      setStudentSelectedReportId(assessmentId);
+    }
+    setStudentSection('reports');
   };
 
   const openClassDetail = (classId: string) => {
@@ -639,6 +1117,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newCls: Classroom = {
       ...cls,
       id: `cls-${Date.now()}`,
+      classCode: cls.classCode?.trim().toUpperCase() || generateClassCode(cls.grade, cls.section),
+      assignedPassageIds: cls.assignedPassageIds || [],
       createdAt: new Date().toISOString(),
     };
     setClasses((prev) => [...prev, newCls]);
@@ -652,9 +1132,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateClassroom = (cls: Classroom) => {
-    setClasses((prev) => prev.map((c) => (c.id === cls.id ? cls : c)));
+    const normalized: Classroom = {
+      ...cls,
+      classCode: cls.classCode?.trim().toUpperCase() || generateClassCode(cls.grade, cls.section),
+    };
+    setClasses((prev) => prev.map((c) => (c.id === normalized.id ? normalized : c)));
     if (teacherUser?.authProvider === 'google') {
-      void updateClassroomInFirestore(teacherUser.uid, cls).catch((e) =>
+      void updateClassroomInFirestore(teacherUser.uid, normalized).catch((e) =>
         console.error('Failed to update classroom in Firestore:', e)
       );
     }
@@ -664,6 +1148,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newStu: Student = {
       ...student,
       id: `stu-${Date.now()}`,
+      loginPin: student.loginPin?.trim() || generateStudentPin(),
       createdAt: new Date().toISOString(),
     };
     setStudents((prev) => [...prev, newStu]);
@@ -702,19 +1187,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     assessment: ReadingAssessment,
     audioBlob?: Blob | null
   ) => {
-    const isGoogle = teacherUser?.authProvider === 'google';
+    const isCloud =
+      teacherUser?.authProvider === 'google' || teacherUser?.authProvider === 'password';
     const finalAssessment: ReadingAssessment = {
       ...assessment,
-      syncStatus: !isOnline ? 'Pending Sync' : isGoogle ? 'Synced' : 'Saved Locally',
+      syncStatus: !isOnline ? 'Pending Sync' : isCloud ? 'Synced' : 'Saved Locally',
     };
     if (audioBlob && audioBlob.size > 0) {
       await saveAudioRecording(finalAssessment.id, audioBlob);
+      if (getAuthToken()) {
+        await uploadAssessmentAudio(finalAssessment.id, audioBlob, {
+          studentId: finalAssessment.studentId,
+          classId: finalAssessment.classId,
+        }).catch((e) => console.warn('Could not upload assessment audio to server:', e));
+      }
     }
     setAssessments((prev) => [...prev, finalAssessment]);
     setSelectedAssessmentId(finalAssessment.id);
     setSelectedStudentId(finalAssessment.studentId);
 
-    if (isGoogle && teacherUser) {
+    if (teacherUser?.authProvider === 'google' && teacherUser) {
       try {
         await createAssessmentInFirestore(teacherUser.uid, finalAssessment);
       } catch (e) {
@@ -856,6 +1348,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setParentMessages(INITIAL_PARENT_MESSAGES);
     setSettings((prev) => ({
       ...DEMO_DEFAULT_SETTINGS,
+      theme: prev.theme,
       teacherName: teacherUser?.name || DEMO_DEFAULT_SETTINGS.teacherName,
       schoolName: prev.schoolName || DEMO_DEFAULT_SETTINGS.schoolName,
     }));
@@ -884,31 +1377,223 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSelectedAssessmentId(null);
   };
 
+  const submitStudentReading = async (
+    assessment: ReadingAssessment,
+    audioBlob?: Blob | null
+  ) => {
+    if (audioBlob && audioBlob.size > 0) {
+      await saveAudioRecording(assessment.id, audioBlob);
+    }
+    const res = await submitStudentAssessmentToServer(assessment);
+    if (audioBlob && audioBlob.size > 0 && getAuthToken()) {
+      await uploadAssessmentAudio(assessment.id, audioBlob, {
+        studentId: assessment.studentId,
+        classId: assessment.classId,
+      }).catch((e) => console.warn('Could not upload student audio to server:', e));
+    }
+    setStudentPortal(res.portal);
+    setStudentSelectedReportId(assessment.id);
+    if (res.portal.recommendedWords.length > 0) {
+      setStudentPracticeWords(res.portal.recommendedWords);
+    }
+  };
+
+  const submitStudentPractice = async (session: PracticeSession) => {
+    const res = await submitStudentPracticeToServer(session);
+    setStudentPortal(res.portal);
+  };
+
+  const updateStudentPreferredLangLocal = (lang: LanguageCode) => {
+    setStudentPortal((prev) =>
+      prev ? { ...prev, student: { ...prev.student, preferredLanguage: lang } } : prev
+    );
+  };
+
+  const buildPassageObject = (
+    input: CustomPassageInput,
+    existing?: ReadingPassage
+  ): ReadingPassage => {
+    const cleanText = input.text.trim();
+    const tokens = tokenizeWordsForLanguage(cleanText, input.language);
+    const wordCount = Math.max(1, tokens.length || cleanText.split(/\s+/).filter(Boolean).length);
+    const estimatedSeconds = Math.max(10, Math.round(wordCount * 1.4));
+    const derivedTitle =
+      (input.title || '').trim() || cleanText.split(/\s+/).slice(0, 4).join(' ');
+    const derivedTitleEn = (input.titleEn || '').trim() || derivedTitle;
+    const sampleTranscript = normalizeTextForLanguage(cleanText, input.language) || cleanText;
+
+    return {
+      id:
+        existing?.id ||
+        `pas-custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      title: derivedTitle,
+      titleEn: derivedTitleEn,
+      grade: input.grade,
+      language: input.language,
+      difficulty: input.difficulty,
+      estimatedSeconds,
+      text: cleanText,
+      wordCount,
+      demoTranscripts: [
+        {
+          label: 'Practice Check',
+          description: 'Sample clear reading for quick check',
+          transcript: sampleTranscript,
+          durationSeconds: estimatedSeconds,
+        },
+      ],
+      comprehensionQuestions: existing?.comprehensionQuestions || [],
+      isCustom: true,
+      createdByRole: existing?.createdByRole || (userRole === 'student' ? 'student' : 'teacher'),
+      createdAt: existing?.createdAt || new Date().toISOString(),
+    };
+  };
+
+  const addCustomPassage = async (input: CustomPassageInput): Promise<ReadingPassage> => {
+    const created = buildPassageObject(input);
+    if (userRole === 'student' && studentPortal) {
+      setStudentPortal((prev) =>
+        prev
+          ? {
+              ...prev,
+              customPassages: [created, ...(prev.customPassages || [])],
+            }
+          : prev
+      );
+      const res = await saveStudentCustomPassageToServer(created, false);
+      setStudentPortal(res.portal);
+      return created;
+    }
+
+    setPassages((prev) => [created, ...prev]);
+    if (teacherUser?.authProvider === 'google') {
+      void createCustomPassageInFirestore(teacherUser.uid, created).catch((e) =>
+        console.error('Failed to save custom passage to Firestore:', e)
+      );
+    }
+    return created;
+  };
+
+  const updateCustomPassage = async (passage: ReadingPassage): Promise<ReadingPassage> => {
+    const updated = buildPassageObject(
+      {
+        title: passage.title,
+        titleEn: passage.titleEn,
+        grade: passage.grade,
+        language: passage.language,
+        difficulty: passage.difficulty,
+        text: passage.text,
+      },
+      passage
+    );
+
+    if (userRole === 'student' && studentPortal) {
+      setStudentPortal((prev) =>
+        prev
+          ? {
+              ...prev,
+              customPassages: (prev.customPassages || []).map((p) =>
+                p.id === updated.id ? updated : p
+              ),
+            }
+          : prev
+      );
+      const res = await saveStudentCustomPassageToServer(updated, true);
+      setStudentPortal(res.portal);
+      return updated;
+    }
+
+    setPassages((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    if (teacherUser?.authProvider === 'google') {
+      void updateCustomPassageInFirestore(teacherUser.uid, updated).catch((e) =>
+        console.error('Failed to update custom passage in Firestore:', e)
+      );
+    }
+    return updated;
+  };
+
+  const deleteCustomPassage = async (passageId: string): Promise<void> => {
+    if (userRole === 'student' && studentPortal) {
+      setStudentPortal((prev) =>
+        prev
+          ? {
+              ...prev,
+              customPassages: (prev.customPassages || []).filter((p) => p.id !== passageId),
+            }
+          : prev
+      );
+      const res = await deleteStudentCustomPassageOnServer(passageId);
+      setStudentPortal(res.portal);
+      return;
+    }
+
+    setPassages((prev) => prev.filter((p) => p.id !== passageId));
+    setClasses((prev) =>
+      prev.map((c) =>
+        c.assignedPassageIds?.includes(passageId)
+          ? {
+              ...c,
+              assignedPassageIds: c.assignedPassageIds.filter((id) => id !== passageId),
+            }
+          : c
+      )
+    );
+    if (teacherUser?.authProvider === 'google') {
+      void deleteCustomPassageInFirestore(teacherUser.uid, passageId).catch((e) =>
+        console.error('Failed to delete custom passage from Firestore:', e)
+      );
+    }
+  };
+
+  const exposedPassages = useMemo(() => {
+    if (!studentPortal) return passages;
+    const custom = studentPortal.customPassages || [];
+    const customIds = new Set(custom.map((p) => p.id));
+    return [...custom, ...INITIAL_PASSAGES.filter((p) => !customIds.has(p.id))];
+  }, [studentPortal, passages]);
+
   return (
     <AppContext.Provider
       value={{
+        userRole,
         teacherUser,
+        studentPortal,
         pendingGoogleUser,
         authReady,
         authError,
+        routeGuardAlert,
+        dismissRouteGuardAlert: () => setRouteGuardAlert(null),
+        clearAuthError: () => setAuthError(null),
         signInWithGoogle,
         completeTeacherSetup,
+        signInTeacherPassword,
+        registerTeacherPasswordAccount,
         signInDemoTeacher,
-        signOutTeacher,
+        signInStudent,
+        signOutUser,
+        signOutTeacher: signOutUser,
         classes,
         students,
         assessments,
-        passages,
+        passages: exposedPassages,
         practiceSessions,
         parentMessages,
         settings,
         isOnline,
         activeSection,
+        studentSection,
+        studentPracticeWords,
         selectedClassId,
         selectedStudentId,
         assessmentTargetStudentId,
         selectedAssessmentId,
+        studentTargetPassageId,
+        studentSelectedReportId,
         setActiveSection: navigateToSection,
+        setStudentSection,
+        openStudentReadingPassage,
+        openStudentPracticeWords,
+        openStudentReport,
         toggleTheme,
         openClassDetail,
         openStudentProfile,
@@ -931,6 +1616,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         resetDemoData,
         clearAllData,
         pendingSyncCount,
+        submitStudentReading,
+        submitStudentPractice,
+        updateStudentPreferredLangLocal,
+        addCustomPassage,
+        updateCustomPassage,
+        deleteCustomPassage,
       }}
     >
       {children}

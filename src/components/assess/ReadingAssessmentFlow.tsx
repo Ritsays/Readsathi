@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookPlus,
   Check,
   CheckCircle2,
   Eye,
@@ -10,10 +11,12 @@ import {
   Loader2,
   Mic,
   Pause,
+  Pencil,
   Play,
   RotateCcw,
   Sparkles,
   Square,
+  Trash2,
   Volume2,
   X,
 } from 'lucide-react';
@@ -32,12 +35,14 @@ import { speakParentMessage } from '../../services/parentComm';
 import { transcribeRecordedAudio } from '../../services/speechApi';
 import {
   AcousticFluencyMetrics,
+  GradeLevel,
   LanguageCode,
   ReadingAssessment,
   ReadingPassage,
   WordAnalysisToken,
   WordMatchStatus,
 } from '../../types';
+import { CustomPassageModal } from '../shared/CustomPassageModal';
 
 interface SpeechRecognitionAlternative {
   transcript: string;
@@ -74,6 +79,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
     settings,
     saveNewAssessment,
     openAssessmentReport,
+    deleteCustomPassage,
   } = useApp();
 
   const targetedStudent = assessmentTargetStudentId
@@ -93,6 +99,8 @@ export const ReadingAssessmentFlow: React.FC = () => {
   const [passageGradeFilter, setPassageGradeFilter] = useState<string>('all');
   const [chosenPassageId, setChosenPassageId] = useState<string>('');
   const [previewPassage, setPreviewPassage] = useState<ReadingPassage | null>(null);
+  const [showCustomModal, setShowCustomModal] = useState<boolean>(false);
+  const [editingCustomPassage, setEditingCustomPassage] = useState<ReadingPassage | null>(null);
 
   // Step 5 child instructions audio playback state
   const [isPlayingGuide, setIsPlayingGuide] = useState<boolean>(false);
@@ -806,15 +814,15 @@ export const ReadingAssessmentFlow: React.FC = () => {
   const getTokenStyle = (status: WordMatchStatus) => {
     switch (status) {
       case 'correct':
-        return 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+        return 'bg-[#DCFCE7]/70 dark:bg-emerald-950/50 text-[#15803D] dark:text-emerald-300 border-[#86EFAC] dark:border-emerald-800';
       case 'skipped':
-        return 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-800 line-through';
+        return 'bg-[#FEE2E2]/80 dark:bg-rose-950/50 text-[#B91C1C] dark:text-rose-300 border-[#FCA5A5] dark:border-rose-800 line-through';
       case 'substituted':
-        return 'bg-orange-50 dark:bg-orange-950/50 text-orange-900 dark:text-orange-300 border-orange-300 dark:border-orange-800';
+        return 'bg-[#FEF3C7]/85 dark:bg-orange-950/50 text-[#B45309] dark:text-orange-300 border-[#FCD34D] dark:border-orange-800';
       case 'additional':
-        return 'bg-sky-50 dark:bg-sky-950/50 text-sky-900 dark:text-sky-300 border-sky-300 dark:border-sky-800';
+        return 'bg-[#EEF2FF] dark:bg-indigo-950/50 text-[#4338CA] dark:text-indigo-300 border-[#C7D2FE] dark:border-indigo-800';
       case 'uncertain':
-        return 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800';
+        return 'bg-[#FEF3C7]/60 dark:bg-amber-950/50 text-[#92400E] dark:text-amber-300 border-[#FDE68A] dark:border-amber-800';
     }
   };
 
@@ -822,17 +830,17 @@ export const ReadingAssessmentFlow: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#172033] dark:text-white">
             Voice Reading Assessment
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
             Select language &amp; passage, guide the child to read aloud, and review AI word alignment.
           </p>
         </div>
       </div>
 
       {/* Stepper Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
+      <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         {stepLabels.map((label, idx) => {
           const stepNum = (idx + 1) as Step;
           const isActive = step === stepNum;
@@ -845,12 +853,12 @@ export const ReadingAssessmentFlow: React.FC = () => {
               onClick={() => {
                 if (stepNum < step) setStep(stepNum);
               }}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 isActive
-                  ? 'bg-slate-900 dark:bg-teal-600 text-white'
+                  ? 'bg-[#0D9488] text-white'
                   : isCompleted
-                    ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 hover:bg-teal-100 cursor-pointer'
-                    : 'text-slate-400 dark:text-slate-600'
+                    ? 'bg-[#CCFBF1]/70 dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300 hover:bg-[#CCFBF1] cursor-pointer'
+                    : 'text-[#64748B]/70 dark:text-slate-600'
               }`}
             >
               {isCompleted && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -862,16 +870,16 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
       {/* STEP 1: Select Class */}
       {step === 1 && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+        <section className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <h2 className="font-display text-lg font-semibold text-[#172033] dark:text-white">
             Step 1: Select Class
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
             Choose the classroom for this reading assessment session.
           </p>
 
           {classes.length === 0 ? (
-            <div className="mt-6 rounded-lg border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center text-sm text-slate-500">
+            <div className="mt-6 rounded-xl border border-dashed border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/40 p-8 text-center text-sm text-[#64748B] dark:text-slate-400">
               No classes found. Please create a class first.
             </div>
           ) : (
@@ -890,17 +898,17 @@ export const ReadingAssessmentFlow: React.FC = () => {
                     }}
                     className={`rounded-xl border p-5 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/30 ring-1 ring-teal-600'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                        ? 'border-[#0D9488] bg-[#CCFBF1]/35 dark:bg-teal-950/30 ring-1 ring-[#0D9488]'
+                        : 'border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC]/60 dark:bg-slate-800/30 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white'
                     }`}
                   >
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-[#64748B] dark:text-slate-400">
                       Grade {cls.grade} · Section {cls.section}
                     </div>
-                    <div className="mt-1 font-display text-lg font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-1 font-display text-lg font-semibold text-[#172033] dark:text-white">
                       {cls.name}
                     </div>
-                    <div className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                    <div className="mt-2 text-xs text-[#64748B] dark:text-slate-400">
                       {count} students · {cls.teacherName}
                     </div>
                   </button>
@@ -914,7 +922,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
               type="button"
               disabled={!chosenClassId}
               onClick={() => setStep(2)}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-40 cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>Continue to Student</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -925,16 +933,16 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
       {/* STEP 2: Select Student */}
       {step === 2 && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+        <section className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <h2 className="font-display text-lg font-semibold text-[#172033] dark:text-white">
             Step 2: Select Student ({chosenClass?.name})
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
             Pick the child who will read aloud. Their preferred reading language will be pre-selected.
           </p>
 
           {classStudents.length === 0 ? (
-            <div className="mt-6 rounded-lg border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center text-sm text-slate-500">
+            <div className="mt-6 rounded-xl border border-dashed border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/40 p-8 text-center text-sm text-[#64748B] dark:text-slate-400">
               No students registered in this class yet.
             </div>
           ) : (
@@ -954,19 +962,19 @@ export const ReadingAssessmentFlow: React.FC = () => {
                     }}
                     className={`rounded-xl border p-4 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/30 ring-1 ring-teal-600'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                        ? 'border-[#0D9488] bg-[#CCFBF1]/35 dark:bg-teal-950/30 ring-1 ring-[#0D9488]'
+                        : 'border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC]/60 dark:bg-slate-800/30 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-900 dark:text-white">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#172033] dark:text-white">
                         {stu.name}
                       </span>
-                      <span className="font-mono-num text-xs text-slate-400 dark:text-slate-500">
+                      <span className="font-mono-num text-xs text-[#64748B] dark:text-slate-500">
                         {stu.studentCode}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
                       Grade {stu.grade} · {stuLang?.name ?? stu.preferredLanguage} (
                       <span className="font-indic">{stuLang?.nativeName}</span>)
                     </div>
@@ -980,7 +988,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back</span>
@@ -989,7 +997,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
               type="button"
               disabled={!chosenStudentId}
               onClick={() => setStep(3)}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-40 cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>Continue to Language</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1000,13 +1008,13 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
       {/* STEP 3: Select Assessment Language (13 Indian Languages) */}
       {step === 3 && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+        <section className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-lg font-semibold text-[#172033] dark:text-white">
                 Step 3: Select Assessment Language
               </h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
                 Choose the reading language for {chosenStudent?.name}. Passages and speech recognition will match this selection.
               </p>
             </div>
@@ -1026,26 +1034,26 @@ export const ReadingAssessmentFlow: React.FC = () => {
                   }}
                   className={`rounded-xl border p-4 text-left transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/30 ring-1 ring-teal-600'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                      ? 'border-[#0D9488] bg-[#CCFBF1]/35 dark:bg-teal-950/30 ring-1 ring-[#0D9488]'
+                      : 'border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC]/60 dark:bg-slate-800/30 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900 dark:text-white">
+                    <span className="font-semibold text-[#172033] dark:text-white">
                       {lang.name}{' '}
-                      <span className="font-indic font-normal text-slate-600 dark:text-slate-300">
+                      <span className="font-indic font-normal text-[#64748B] dark:text-slate-300">
                         ({lang.nativeName})
                       </span>
                     </span>
-                    <span className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="font-mono-num text-[11px] text-[#64748B] dark:text-slate-400">
                       {lang.code}
                     </span>
                   </div>
-                  <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
                     Script: {lang.scriptName} · {passageCount}{' '}
                     {passageCount === 1 ? 'passage' : 'passages'}
                   </div>
-                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-1.5 text-[11px] text-[#64748B] dark:text-slate-400">
                     {lang.asrSupportNote}
                   </p>
                 </button>
@@ -1057,7 +1065,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back</span>
@@ -1065,7 +1073,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
             <button
               type="button"
               onClick={() => setStep(4)}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>Continue to Select Passage</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1076,38 +1084,52 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
       {/* STEP 4: Select Reading Passage (Strictly Filtered by Language) */}
       {step === 4 && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+        <section className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-lg font-semibold text-[#172033] dark:text-white">
                 Step 4: Select {activeLanguageObj.name} Reading Passage
               </h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
                 Showing passages in <span className="font-indic font-medium">{activeLanguageObj.nativeName}</span> ({activeLanguageObj.code}) for {chosenStudent?.name}.
               </p>
             </div>
 
-            <div className="flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
-              {['all', '1', '2', '3', '4', '5'].map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setPassageGradeFilter(g)}
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
-                    passageGradeFilter === g
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {g === 'all' ? 'All' : `Gr ${g}`}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingCustomPassage(null);
+                  setShowCustomModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <BookPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Add Custom Phrase / Passage</span>
+              </button>
+
+              <div className="flex items-center gap-1 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 p-1">
+                {['all', '1', '2', '3', '4', '5'].map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setPassageGradeFilter(g)}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                      passageGradeFilter === g
+                        ? 'bg-white dark:bg-slate-700 text-[#0F766E] dark:text-white shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
+                        : 'text-[#64748B] dark:text-slate-400 hover:text-[#172033] dark:hover:text-white'
+                    }`}
+                  >
+                    {g === 'all' ? 'All' : `Gr ${g}`}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           {filteredPassages.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              No passages for Grade {passageGradeFilter} in {activeLanguageObj.name} — switch grade filter to &quot;All&quot; to see available {activeLanguageObj.name} passages.
+            <div className="mt-6 rounded-xl border border-dashed border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/40 p-8 text-center text-sm text-[#64748B] dark:text-slate-400">
+              No passages for Grade {passageGradeFilter} in {activeLanguageObj.name} — switch grade filter to &quot;All&quot; or add your own custom phrase above.
             </div>
           ) : (
             <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -1120,36 +1142,72 @@ export const ReadingAssessmentFlow: React.FC = () => {
                     dir={activeLanguageObj.rtl ? 'rtl' : 'ltr'}
                     className={`rounded-xl border p-5 transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/30 ring-1 ring-teal-600'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                        ? 'border-[#0D9488] bg-[#CCFBF1]/35 dark:bg-teal-950/30 ring-1 ring-[#0D9488]'
+                        : 'border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC]/60 dark:bg-slate-800/30 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2" dir="ltr">
                       <div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
-                          Grade {p.grade} · {p.difficulty} · {p.wordCount} words · ~{p.estimatedSeconds}s
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] dark:text-slate-400">
+                          {p.isCustom && (
+                            <span className="rounded-md bg-[#CCFBF1] dark:bg-teal-950/70 px-1.5 py-0.5 text-[10px] font-semibold text-[#0F766E] dark:text-teal-300">
+                              Custom{p.createdByRole === 'student' ? ' (Student)' : ''}
+                            </span>
+                          )}
+                          <span>
+                            Grade {p.grade} · {p.difficulty} · {p.wordCount} words · ~{p.estimatedSeconds}s
+                          </span>
                         </div>
-                        <h3 className="mt-1 font-indic text-lg font-semibold text-slate-900 dark:text-white">
+                        <h3 className="mt-1 font-indic text-lg font-semibold text-[#172033] dark:text-white">
                           {p.title}
                         </h3>
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <div className="text-xs text-[#64748B] dark:text-slate-400">
                           {p.titleEn}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPreviewPassage(p);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0 cursor-pointer"
-                      >
-                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Preview</span>
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {p.isCustom && (
+                          <>
+                            <button
+                              type="button"
+                              aria-label={`Edit ${p.title}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingCustomPassage(p);
+                                setShowCustomModal(true);
+                              }}
+                              className="rounded-lg border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 text-[#64748B] hover:text-[#0D9488] hover:border-[#0D9488]/40 cursor-pointer"
+                            >
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${p.title}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void deleteCustomPassage(p.id);
+                              }}
+                              className="rounded-lg border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 text-[#64748B] hover:text-[#EF4444] hover:border-red-200 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPreviewPassage(p);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 cursor-pointer"
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Preview</span>
+                        </button>
+                      </div>
                     </div>
 
-                    <p className="mt-3 line-clamp-2 font-indic text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p className="mt-3 line-clamp-2 font-indic text-sm leading-relaxed text-[#172033]/85 dark:text-slate-300">
                       {p.text}
                     </p>
                   </div>
@@ -1162,7 +1220,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
             <button
               type="button"
               onClick={() => setStep(3)}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back</span>
@@ -1171,7 +1229,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
               type="button"
               disabled={!chosenPassage}
               onClick={() => setStep(5)}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-40 cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>Ready for Child Mode</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1182,21 +1240,21 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
       {/* STEP 5: Distraction-Free Language-Aware Child Instructions */}
       {step === 5 && (
-        <section className="mx-auto max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center sm:p-12">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400">
+        <section className="mx-auto max-w-2xl rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-12">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#CCFBF1]/75 dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-400">
             <Volume2 className="h-8 w-8" aria-hidden="true" />
           </div>
 
-          <div className="mt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="mt-4 text-xs font-medium text-[#64748B] dark:text-slate-400">
             {chosenStudent?.name} · {activeLanguageObj.name} ({activeLanguageObj.nativeName}) ·{' '}
             <span className="font-indic">{chosenPassage?.title}</span>
           </div>
 
           <div dir={activeLanguageObj.rtl ? 'rtl' : 'ltr'}>
-            <h2 className="mt-4 font-indic text-2xl font-bold leading-snug text-slate-900 dark:text-white sm:text-3xl">
+            <h2 className="mt-4 font-indic text-2xl font-semibold leading-snug text-[#172033] dark:text-white sm:text-3xl">
               {activeLanguageObj.childGreeting}
             </h2>
-            <p className="mt-3 font-indic text-lg text-slate-700 dark:text-slate-300 sm:text-xl">
+            <p className="mt-3 font-indic text-lg text-[#64748B] dark:text-slate-300 sm:text-xl">
               {activeLanguageObj.childInstruction}
             </p>
           </div>
@@ -1223,10 +1281,10 @@ export const ReadingAssessmentFlow: React.FC = () => {
                   }
                 );
               }}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-medium cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                 isPlayingGuide
-                  ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'border-[#FCA5A5] bg-[#FEE2E2]/80 text-[#B91C1C] dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
+                  : 'border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#172033] dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-slate-700'
               }`}
             >
               {isPlayingGuide ? (
@@ -1236,18 +1294,18 @@ export const ReadingAssessmentFlow: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <Volume2 className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <Volume2 className="h-3.5 w-3.5 text-[#0D9488] dark:text-teal-400" aria-hidden="true" />
                   <span>Play Instructions Aloud</span>
                 </>
               )}
             </button>
             {guideAudioError && (
-              <p className="text-xs text-amber-700 dark:text-amber-300">{guideAudioError}</p>
+              <p className="text-xs text-[#B45309] dark:text-amber-300">{guideAudioError}</p>
             )}
           </div>
 
-          <div className="mx-auto mt-6 max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-4 text-left text-xs text-slate-600 dark:text-slate-300">
-            <div className="font-semibold text-slate-800 dark:text-white">
+          <div className="mx-auto mt-6 max-w-md rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50 p-4 text-left text-xs text-[#64748B] dark:text-slate-300">
+            <div className="font-semibold text-[#172033] dark:text-white">
               Simple Microphone Guide:
             </div>
             <ul className="mt-1.5 list-disc space-y-1 pl-5">
@@ -1261,7 +1319,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
             <button
               type="button"
               onClick={() => setStep(4)}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 px-5 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-3 text-sm font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 cursor-pointer"
             >
               Change Passage
             </button>
@@ -1271,7 +1329,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                 handleRetryRecording();
                 setStep(6);
               }}
-              className="inline-flex items-center gap-2.5 rounded-xl bg-teal-700 px-8 py-4 text-base font-bold text-white shadow-sm hover:bg-teal-800 cursor-pointer"
+              className="inline-flex items-center gap-2.5 rounded-xl bg-[#0D9488] px-8 py-4 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#0F766E] cursor-pointer"
             >
               <Mic className="h-5 w-5" aria-hidden="true" />
               <span>Start Reading</span>
@@ -1283,21 +1341,21 @@ export const ReadingAssessmentFlow: React.FC = () => {
       {/* STEP 6: Distraction-Free Student Voice Recording Screen */}
       {step === 6 && chosenPassage && (
         <section className="space-y-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EDF2] dark:border-slate-800 pb-4">
               <div>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-[#64748B] dark:text-slate-400">
                   {activeLanguageObj.name} ({chosenLanguage}) · Reading Aloud
                 </span>
-                <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+                <h2 className="font-display text-lg font-semibold text-[#172033] dark:text-white">
                   {chosenStudent?.name} ·{' '}
                   <span className="font-indic">{chosenPassage.title}</span>
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-1.5 font-mono-num text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="flex items-center gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 px-3 py-1.5 font-mono-num text-sm font-semibold text-[#172033] dark:text-white">
                 {recordingState === 'recording' && (
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-600" aria-label="Recording active" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" aria-label="Recording active" />
                 )}
                 <span>{formatTimer(elapsedSeconds)}</span>
               </div>
@@ -1306,21 +1364,21 @@ export const ReadingAssessmentFlow: React.FC = () => {
             {/* Clean, Large, Distraction-Free Passage Typography */}
             <div
               dir={activeLanguageObj.rtl ? 'rtl' : 'ltr'}
-              className="my-8 rounded-xl bg-[#FAF9F6] dark:bg-slate-950/60 p-6 sm:p-8"
+              className="my-8 rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/60 p-6 sm:p-8"
             >
-              <p className="font-indic text-2xl leading-[2.1] tracking-wide text-slate-900 dark:text-slate-100 sm:text-3xl sm:leading-[2.2]">
+              <p className="font-indic text-2xl leading-[2.1] tracking-wide text-[#172033] dark:text-slate-100 sm:text-3xl sm:leading-[2.2]">
                 {chosenPassage.text}
               </p>
             </div>
 
             {/* Waveform Bars */}
-            <div className="mb-6 flex h-14 items-center justify-center gap-1 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4">
+            <div className="mb-6 flex h-14 items-center justify-center gap-1 rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40 px-4">
               {waveformLevels.map((lvl, i) => (
                 <div
                   key={i}
                   className={`w-1.5 rounded-full transition-all duration-75 ${
                     recordingState === 'recording'
-                      ? 'bg-teal-600 dark:bg-teal-400'
+                      ? 'bg-[#0D9488] dark:bg-teal-400'
                       : 'bg-slate-300 dark:bg-slate-700'
                   }`}
                   style={{ height: `${Math.max(12, lvl * 0.44)}px` }}
@@ -1329,7 +1387,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
             </div>
 
             {micPermissionError && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 p-3.5 text-xs text-rose-800 dark:text-rose-300">
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#FCA5A5] dark:border-rose-900/60 bg-[#FEE2E2]/70 dark:bg-rose-950/40 p-3.5 text-xs text-[#B91C1C] dark:text-rose-300">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>{micPermissionError}</div>
               </div>
@@ -1337,10 +1395,10 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
             {asrStatusNote && (
               <div
-                className={`mb-4 flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+                className={`mb-4 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
                   asrUnsupportedForLang
-                    ? 'border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300'
-                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300'
+                    ? 'border-[#FDE68A] dark:border-amber-900/60 bg-[#FEF3C7]/70 dark:bg-amber-950/40 text-[#92400E] dark:text-amber-300'
+                    : 'border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 text-[#64748B] dark:text-slate-300'
                 }`}
               >
                 <Info className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
@@ -1354,7 +1412,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleStartRecording}
-                  className="inline-flex items-center gap-2.5 rounded-xl bg-teal-700 px-7 py-3.5 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                  className="inline-flex items-center gap-2.5 rounded-xl bg-[#0D9488] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] cursor-pointer"
                 >
                   <Mic className="h-5 w-5" aria-hidden="true" />
                   <span>Start Microphone Recording</span>
@@ -1366,15 +1424,15 @@ export const ReadingAssessmentFlow: React.FC = () => {
                   <button
                     type="button"
                     onClick={handlePauseRecording}
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-3 text-sm font-semibold text-[#172033] dark:text-slate-100 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 cursor-pointer"
                   >
-                    <Pause className="h-4 w-4" aria-hidden="true" />
+                    <Pause className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
                     <span>Pause</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleStopRecording}
-                    className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-6 py-3 text-sm font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#EF4444] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-600 cursor-pointer"
                   >
                     <Square className="h-4 w-4" aria-hidden="true" />
                     <span>Stop Reading</span>
@@ -1387,7 +1445,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleResumeRecording}
-                    className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] cursor-pointer"
                   >
                     <Play className="h-4 w-4" aria-hidden="true" />
                     <span>Resume</span>
@@ -1395,7 +1453,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleStopRecording}
-                    className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-6 py-3 text-sm font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#EF4444] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-600 cursor-pointer"
                   >
                     <Square className="h-4 w-4" aria-hidden="true" />
                     <span>Stop</span>
@@ -1407,7 +1465,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleRetryRecording}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Retry Recording</span>
@@ -1420,18 +1478,18 @@ export const ReadingAssessmentFlow: React.FC = () => {
                   stopAllMediaImmediate();
                   setStep(5);
                 }}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-[#64748B] dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 cursor-pointer"
               >
                 Cancel
               </button>
             </div>
 
             {(audioPreviewUrl || recognizedText || interimText || isTranscribing || recordingState === 'stopped') && (
-              <div className="mt-6 space-y-4 border-t border-slate-100 dark:border-slate-800 pt-5">
+              <div className="mt-6 space-y-4 border-t border-[#E8EDF2] dark:border-slate-800 pt-5">
                 {audioPreviewUrl && (
                   <div>
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                      <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">
                         Recorded Audio (Stored Locally)
                       </span>
                       {audioBlob && audioBlob.size > 0 && !isDemoTranscript && (
@@ -1439,7 +1497,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                           type="button"
                           disabled={isTranscribing}
                           onClick={() => void runAiTranscription(audioBlob)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/50 px-2.5 py-1 text-xs font-medium text-teal-800 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C7D2FE] dark:border-indigo-800 bg-[#EEF2FF] dark:bg-indigo-950/50 px-2.5 py-1 text-xs font-medium text-[#4338CA] dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 disabled:opacity-50 cursor-pointer"
                         >
                           {isTranscribing ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -1461,7 +1519,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                 )}
 
                 {isTranscribing && (
-                  <div className="flex items-center gap-2 rounded-lg border border-teal-200 dark:border-teal-900 bg-teal-50/70 dark:bg-teal-950/40 px-3.5 py-2.5 text-xs text-teal-800 dark:text-teal-200">
+                  <div className="flex items-center gap-2 rounded-xl border border-[#C7D2FE] dark:border-indigo-900 bg-[#EEF2FF]/70 dark:bg-indigo-950/40 px-3.5 py-2.5 text-xs text-[#4338CA] dark:text-indigo-200">
                     <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
                     <span>
                       Capturing spoken {activeLanguageObj.name} ({chosenLanguage}) words from recorded audio...
@@ -1470,7 +1528,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                 )}
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <label className="mb-1.5 block text-xs font-medium text-[#64748B] dark:text-slate-400">
                     {isDemoTranscript
                       ? `Demonstration Transcript (${activeLanguageObj.name})`
                       : `Recognized ${activeLanguageObj.name} Transcript (Editable before alignment)`}
@@ -1486,12 +1544,12 @@ export const ReadingAssessmentFlow: React.FC = () => {
                       setInterimText('');
                     }}
                     placeholder={`Recognized ${activeLanguageObj.name} words will appear here during or right after recording...`}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 font-indic text-base text-slate-900 dark:text-white focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-800 p-3 font-indic text-base text-[#172033] dark:text-white focus:border-[#0D9488] focus:outline-none"
                   />
                 </div>
 
                 {analysisError && (
-                  <p className="text-xs text-rose-600 dark:text-rose-400">{analysisError}</p>
+                  <p className="text-xs text-[#EF4444] dark:text-rose-400">{analysisError}</p>
                 )}
 
                 <div className="flex justify-end">
@@ -1499,7 +1557,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                     type="button"
                     disabled={isAnalyzing || isTranscribing}
                     onClick={handleProceedToAnalysis}
-                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-50 cursor-pointer"
                   >
                     <span>
                       {isTranscribing
@@ -1516,13 +1574,13 @@ export const ReadingAssessmentFlow: React.FC = () => {
           </div>
 
           {/* Demonstration Mode Box */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
                   Demonstration Mode ({activeLanguageObj.name} Sample Transcripts)
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#64748B] dark:text-slate-400">
                   Test word-level alignment in {activeLanguageObj.name} without microphone hardware. Labeled as simulated input in reports.
                 </p>
               </div>
@@ -1532,7 +1590,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                     key={demo.label}
                     type="button"
                     onClick={() => handleUseDemoTranscript(idx)}
-                    className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/50 cursor-pointer"
+                    className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-[#172033] dark:text-slate-200 hover:border-[#0D9488] hover:bg-[#CCFBF1]/45 dark:hover:bg-teal-950/50 cursor-pointer transition-colors"
                   >
                     {demo.label}
                   </button>
@@ -1546,15 +1604,15 @@ export const ReadingAssessmentFlow: React.FC = () => {
       {/* STEP 7: AI Word-Level Analysis & Teacher Review */}
       {step === 7 && chosenPassage && (
         <section className="space-y-6">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-            <div className="flex flex-col gap-4 border-b border-slate-100 dark:border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="flex flex-col gap-4 border-b border-[#E8EDF2] dark:border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-[#64748B] dark:text-slate-400">
                   {chosenStudent?.name} · {activeLanguageObj.name} ({chosenLanguage}) · Grade{' '}
                   {chosenPassage.grade} ·{' '}
                   {isDemoTranscript ? 'Demonstration Transcript' : 'Live Microphone Recording'}
                 </div>
-                <h2 className="mt-0.5 font-display text-xl font-bold text-slate-900 dark:text-white">
+                <h2 className="mt-0.5 font-display text-xl font-semibold text-[#172033] dark:text-white">
                   AI Word-Level Analysis &amp; Teacher Review
                 </h2>
               </div>
@@ -1563,42 +1621,42 @@ export const ReadingAssessmentFlow: React.FC = () => {
                 type="button"
                 disabled={isSaving}
                 onClick={handleFinalizeAndSave}
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] cursor-pointer whitespace-nowrap shrink-0"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 <span>{isSaving ? 'Saving...' : 'Save Assessment & Open Report'}</span>
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
-              <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3.5">
-                <div className="text-xs text-slate-500 dark:text-slate-400">Accuracy</div>
-                <div className="mt-1 font-mono-num text-2xl font-bold text-teal-700 dark:text-teal-400">
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 p-3.5">
+                <div className="text-xs text-[#64748B] dark:text-slate-400">Accuracy</div>
+                <div className="mt-1 font-mono-num text-2xl font-semibold text-[#0D9488] dark:text-teal-400">
                   {liveReviewMetrics.accuracy}%
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3.5">
-                <div className="text-xs text-slate-500 dark:text-slate-400">Speed</div>
-                <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900 dark:text-white">
+              <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 p-3.5">
+                <div className="text-xs text-[#64748B] dark:text-slate-400">Speed</div>
+                <div className="mt-1 font-mono-num text-2xl font-semibold text-[#172033] dark:text-white">
                   {liveReviewMetrics.cwpm}{' '}
-                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400">CWPM</span>
+                  <span className="text-xs font-normal text-[#64748B] dark:text-slate-400">CWPM</span>
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3.5">
-                <div className="text-xs text-slate-500 dark:text-slate-400">Skipped</div>
-                <div className="mt-1 font-mono-num text-2xl font-bold text-rose-700 dark:text-rose-400">
+              <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 p-3.5">
+                <div className="text-xs text-[#64748B] dark:text-slate-400">Skipped</div>
+                <div className="mt-1 font-mono-num text-2xl font-semibold text-[#EF4444] dark:text-rose-400">
                   {liveReviewMetrics.skippedWords}
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3.5">
-                <div className="text-xs text-slate-500 dark:text-slate-400">Substituted</div>
-                <div className="mt-1 font-mono-num text-2xl font-bold text-orange-700 dark:text-orange-400">
+              <div className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 p-3.5">
+                <div className="text-xs text-[#64748B] dark:text-slate-400">Substituted</div>
+                <div className="mt-1 font-mono-num text-2xl font-semibold text-[#F59E0B] dark:text-orange-400">
                   {liveReviewMetrics.substitutedWords}
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3.5">
-                <div className="text-xs text-slate-500 dark:text-slate-400">Uncertain / Extra</div>
-                <div className="mt-1 font-mono-num text-2xl font-bold text-amber-700 dark:text-amber-400">
+              <div className="col-span-2 sm:col-span-1 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 p-3.5">
+                <div className="text-xs text-[#64748B] dark:text-slate-400">Uncertain / Extra</div>
+                <div className="mt-1 font-mono-num text-2xl font-semibold text-[#6366F1] dark:text-indigo-400">
                   {liveReviewMetrics.uncertainWords} / {liveReviewMetrics.additionalWords}
                 </div>
               </div>
@@ -1606,21 +1664,21 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
             <div className="mt-6">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
                   Word-Level Alignment (Click uncertain words to confirm)
                 </h3>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-slate-400">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" /> Correct
+                    <span className="h-2.5 w-2.5 rounded-xs bg-[#16A34A]" /> Correct
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-rose-500" /> Skipped
+                    <span className="h-2.5 w-2.5 rounded-xs bg-[#EF4444]" /> Skipped
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-orange-500" /> Substituted
+                    <span className="h-2.5 w-2.5 rounded-xs bg-[#F59E0B]" /> Substituted
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-sky-500" /> Additional
+                    <span className="h-2.5 w-2.5 rounded-xs bg-[#6366F1]" /> Additional
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="h-2.5 w-2.5 rounded-xs bg-amber-400" /> Uncertain
@@ -1630,12 +1688,12 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
               <div
                 dir={activeLanguageObj.rtl ? 'rtl' : 'ltr'}
-                className="flex flex-wrap gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-950/60 p-5"
+                className="flex flex-wrap gap-2 rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/60 p-5"
               >
                 {reviewTokens.map((tok) => (
                   <div
                     key={tok.id}
-                    className={`rounded-lg border px-2.5 py-1.5 font-indic text-lg ${getTokenStyle(
+                    className={`rounded-xl border px-2.5 py-1.5 font-indic text-lg ${getTokenStyle(
                       tok.status
                     )}`}
                   >
@@ -1655,14 +1713,14 @@ export const ReadingAssessmentFlow: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleTeacherTokenOverride(tok.id, 'correct')}
-                          className="rounded bg-emerald-600 px-1.5 py-0.5 text-white hover:bg-emerald-700 cursor-pointer"
+                          className="rounded bg-[#16A34A] px-1.5 py-0.5 text-white hover:bg-green-700 cursor-pointer"
                         >
                           Mark Correct
                         </button>
                         <button
                           type="button"
                           onClick={() => handleTeacherTokenOverride(tok.id, 'substituted')}
-                          className="rounded bg-orange-600 px-1.5 py-0.5 text-white hover:bg-orange-700 cursor-pointer"
+                          className="rounded bg-[#F59E0B] px-1.5 py-0.5 text-white hover:bg-amber-600 cursor-pointer"
                         >
                           Substituted
                         </button>
@@ -1673,15 +1731,15 @@ export const ReadingAssessmentFlow: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-4">
+            <div className="mt-6 rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50 p-4">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-semibold text-[#172033] dark:text-slate-300">
                   Edit Recognized Transcript Before Finalising
                 </label>
                 <button
                   type="button"
                   onClick={handleRealignEditedTranscript}
-                  className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="rounded-lg border border-[#E8EDF2] dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Re-run Alignment
                 </button>
@@ -1691,57 +1749,57 @@ export const ReadingAssessmentFlow: React.FC = () => {
                 dir={activeLanguageObj.rtl ? 'rtl' : 'ltr'}
                 value={editableTranscript}
                 onChange={(e) => setEditableTranscript(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2.5 font-indic text-sm text-slate-900 dark:text-white focus:border-teal-600 focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 p-2.5 font-indic text-sm text-[#172033] dark:text-white focus:border-[#0D9488] focus:outline-none"
               />
             </div>
 
-            <div className="mt-6 rounded-lg border border-slate-200 dark:border-slate-800 p-4">
+            <div className="mt-6 rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC]/60 dark:bg-slate-800/30 p-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
                   Acoustic &amp; Fluency Layer
                 </h3>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-[#64748B] dark:text-slate-400">
                   {acousticMetrics.analysisMode === 'actual-audio'
                     ? 'Measured from recorded audio'
                     : 'Unavailable (Demonstration / Text Input)'}
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-                <div className="text-slate-600 dark:text-slate-400">
+                <div className="text-[#64748B] dark:text-slate-400">
                   Long Pauses:{' '}
-                  <span className="font-mono-num font-semibold text-slate-900 dark:text-white">
+                  <span className="font-mono-num font-semibold text-[#172033] dark:text-white">
                     {acousticMetrics.pauseCount !== null
                       ? acousticMetrics.pauseCount
                       : 'Unavailable'}
                   </span>
                 </div>
-                <div className="text-slate-600 dark:text-slate-400">
+                <div className="text-[#64748B] dark:text-slate-400">
                   Speaking Ratio:{' '}
-                  <span className="font-mono-num font-semibold text-slate-900 dark:text-white">
+                  <span className="font-mono-num font-semibold text-[#172033] dark:text-white">
                     {acousticMetrics.speakingRatioPercent !== null
                       ? `${acousticMetrics.speakingRatioPercent}%`
                       : 'Unavailable'}
                   </span>
                 </div>
-                <div className="text-slate-600 dark:text-slate-400">
+                <div className="text-[#64748B] dark:text-slate-400">
                   Rhythm:{' '}
-                  <span className="font-semibold text-slate-900 dark:text-white">
+                  <span className="font-semibold text-[#172033] dark:text-white">
                     {acousticMetrics.rhythmConsistency}
                   </span>
                 </div>
-                <div className="text-slate-600 dark:text-slate-400">
+                <div className="text-[#64748B] dark:text-slate-400">
                   Hesitations:{' '}
-                  <span className="font-mono-num font-semibold text-slate-900 dark:text-white">
+                  <span className="font-mono-num font-semibold text-[#172033] dark:text-white">
                     {acousticMetrics.hesitationCount !== null
                       ? acousticMetrics.hesitationCount
                       : 'Unavailable'}
                   </span>
                 </div>
               </div>
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-xs text-[#64748B] dark:text-slate-400">
                 {acousticMetrics.prosodyNote}
               </p>
-              <p className="mt-1 text-xs text-teal-800 dark:text-teal-400">
+              <p className="mt-1 text-xs text-[#0F766E] dark:text-teal-400">
                 {acousticMetrics.accentFairnessNote}
               </p>
             </div>
@@ -1751,32 +1809,32 @@ export const ReadingAssessmentFlow: React.FC = () => {
 
       {previewPassage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-lg">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-lg">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-[#64748B] dark:text-slate-400">
                   Grade {previewPassage.grade} · {previewPassage.difficulty} ·{' '}
                   {previewPassage.wordCount} words
                 </div>
-                <h3 className="mt-1 font-indic text-xl font-bold text-slate-900 dark:text-white">
+                <h3 className="mt-1 font-indic text-xl font-semibold text-[#172033] dark:text-white">
                   {previewPassage.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewPassage(null)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="rounded-lg p-1 text-[#64748B] hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
             <p
               dir={activeLanguageObj.rtl ? 'rtl' : 'ltr'}
-              className="mt-4 rounded-lg bg-[#FAF9F6] dark:bg-slate-950 p-4 font-indic text-lg leading-loose text-slate-900 dark:text-slate-100"
+              className="mt-4 rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950 p-4 font-indic text-lg leading-loose text-[#172033] dark:text-slate-100"
             >
               {previewPassage.text}
             </p>
@@ -1784,7 +1842,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPreviewPassage(null)}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 px-4 py-2 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
               >
                 Close
               </button>
@@ -1794,7 +1852,7 @@ export const ReadingAssessmentFlow: React.FC = () => {
                   setChosenPassageId(previewPassage.id);
                   setPreviewPassage(null);
                 }}
-                className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                className="rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F766E] cursor-pointer"
               >
                 Select This Passage
               </button>
@@ -1802,6 +1860,22 @@ export const ReadingAssessmentFlow: React.FC = () => {
           </div>
         </div>
       )}
+      <CustomPassageModal
+        isOpen={showCustomModal}
+        initialLanguage={chosenLanguage}
+        initialGrade={((chosenStudent?.grade || chosenClass?.grade || 2) as GradeLevel)}
+        editingPassage={editingCustomPassage}
+        roleMode="teacher"
+        onClose={() => {
+          setShowCustomModal(false);
+          setEditingCustomPassage(null);
+        }}
+        onSaved={(saved) => {
+          setChosenLanguage(saved.language);
+          setPassageGradeFilter('all');
+          setChosenPassageId(saved.id);
+        }}
+      />
     </div>
   );
 };

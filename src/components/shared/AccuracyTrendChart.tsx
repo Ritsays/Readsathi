@@ -24,7 +24,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
 
   if (data.length === 0) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 text-sm text-slate-500 dark:text-slate-400">
+      <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/40 text-sm text-[#64748B] dark:text-slate-400">
         No historical data available yet.
       </div>
     );
@@ -72,8 +72,8 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
       >
         <defs>
           <linearGradient id="readSaathiArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.01" />
+            <stop offset="0%" stopColor="#0D9488" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#0D9488" stopOpacity="0.01" />
           </linearGradient>
         </defs>
 
@@ -86,7 +86,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                className="stroke-slate-200 dark:stroke-slate-800"
+                className="stroke-[#E8EDF2] dark:stroke-slate-800"
                 strokeDasharray={tick === 0 ? undefined : '3 3'}
                 strokeWidth="1"
               />
@@ -94,7 +94,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
                 x={padLeft - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-slate-400 dark:fill-slate-500 text-[11px] font-mono-num"
+                className="fill-[#64748B] dark:fill-slate-500 text-[11px] font-mono-num"
               >
                 {tick}
                 {unit}
@@ -109,7 +109,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
           <path
             d={linePath}
             fill="none"
-            className="stroke-teal-700 dark:stroke-teal-400"
+            className="stroke-[#0D9488] dark:stroke-teal-400"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -133,7 +133,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
                   y1={padTop}
                   x2={p.x}
                   y2={padTop + innerH}
-                  className="stroke-slate-400 dark:stroke-slate-600"
+                  className="stroke-[#94A3B8] dark:stroke-slate-600"
                   strokeDasharray="2 2"
                   strokeWidth="1"
                 />
@@ -143,7 +143,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
                 cx={p.x}
                 cy={p.y}
                 r={isHovered ? 6 : 4.5}
-                className="fill-white dark:fill-slate-900 stroke-teal-700 dark:stroke-teal-400"
+                className="fill-white dark:fill-slate-900 stroke-[#0D9488] dark:stroke-teal-400"
                 strokeWidth={isHovered ? 3 : 2.5}
               />
 
@@ -151,7 +151,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
                 x={p.x}
                 y={height - 10}
                 textAnchor="middle"
-                className="fill-slate-500 dark:fill-slate-400 text-[11px]"
+                className="fill-[#64748B] dark:fill-slate-400 text-[11px]"
               >
                 {p.label}
               </text>
@@ -166,7 +166,7 @@ export const AccuracyTrendChart: React.FC<AccuracyTrendChartProps> = ({
               width - 140
             )}, ${Math.max(points[hoverIndex].y - 52, 4)})`}
           >
-            <rect width="128" height="40" rx="6" className="fill-slate-900 dark:fill-slate-800" />
+            <rect width="128" height="40" rx="8" className="fill-[#172033] dark:fill-slate-800" />
             <text x="10" y="17" className="fill-slate-300 text-[10px]">
               {points[hoverIndex].label}
               {points[hoverIndex].count !== undefined

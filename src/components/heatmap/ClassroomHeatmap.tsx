@@ -118,60 +118,60 @@ export const ClassroomHeatmap: React.FC = () => {
 
   const getCellBg = (accuracy: number | null) => {
     if (accuracy === null)
-      return 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+      return 'bg-[#F8FAFC] dark:bg-slate-800 text-[#64748B] dark:text-slate-400';
     if (accuracy >= 80)
-      return 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200';
+      return 'bg-[#DCFCE7]/80 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-200';
     if (accuracy >= 65)
-      return 'bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200';
-    return 'bg-rose-100/85 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200';
+      return 'bg-[#FEF3C7]/85 dark:bg-amber-950/60 text-[#B45309] dark:text-amber-200';
+    return 'bg-[#FEE2E2]/85 dark:bg-rose-950/60 text-[#B91C1C] dark:text-rose-200';
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-[#172033] dark:text-slate-100">
           Classroom Reading Heatmap
         </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
           Spot classroom reading bottlenecks across students, fluency metrics, and languages.
         </p>
       </div>
 
       {/* Summary KPI Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <div className="text-xs text-slate-500 dark:text-slate-400">Students Assessed</div>
-          <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900 dark:text-slate-100">
+        <div className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="text-xs text-[#64748B] dark:text-slate-400">Students Assessed</div>
+          <div className="mt-1 font-mono-num text-2xl font-semibold text-[#172033] dark:text-slate-100">
             {summary.assessedCount}{' '}
-            <span className="text-sm font-normal text-slate-500 dark:text-slate-400">
+            <span className="text-sm font-normal text-[#64748B] dark:text-slate-400">
               / {summary.total} ({summary.completionPct}%)
             </span>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <div className="text-xs text-slate-500 dark:text-slate-400">Average Accuracy</div>
-          <div className="mt-1 font-mono-num text-2xl font-bold text-teal-700 dark:text-teal-400">
+        <div className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="text-xs text-[#64748B] dark:text-slate-400">Average Accuracy</div>
+          <div className="mt-1 font-mono-num text-2xl font-semibold text-[#0D9488] dark:text-teal-400">
             {summary.avgAccuracy}%
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <div className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="text-xs text-[#64748B] dark:text-slate-400">
             Needing Additional Support
           </div>
-          <div className="mt-1 font-mono-num text-2xl font-bold text-rose-700 dark:text-rose-400">
+          <div className="mt-1 font-mono-num text-2xl font-semibold text-[#EF4444] dark:text-rose-400">
             {summary.needingSupport}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <div className="text-xs text-slate-500 dark:text-slate-400">Common Difficult Words</div>
+        <div className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="text-xs text-[#64748B] dark:text-slate-400">Common Difficult Words</div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {summary.commonWords.length === 0 ? (
-              <span className="text-xs text-slate-400 dark:text-slate-500">None flagged</span>
+              <span className="text-xs text-[#64748B] dark:text-slate-500">None flagged</span>
             ) : (
               summary.commonWords.map(([w, count]) => (
                 <span
                   key={w}
-                  className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-hindi text-xs text-slate-800 dark:text-slate-200"
+                  className="rounded-md border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 px-2 py-0.5 font-hindi text-xs text-[#172033] dark:text-slate-200"
                 >
                   {w} ({count})
                 </span>
@@ -182,11 +182,11 @@ export const ClassroomHeatmap: React.FC = () => {
       </div>
 
       {/* Controls Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative w-52">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
               aria-hidden="true"
             />
             <input
@@ -195,7 +195,7 @@ export const ClassroomHeatmap: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search student..."
               aria-label="Search students in heatmap"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 py-1.5 pl-9 pr-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
+              className="w-full rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 py-1.5 pl-9 pr-3 text-sm text-[#172033] dark:text-slate-100 placeholder:text-[#64748B]/70 focus:border-[#0D9488] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -203,7 +203,7 @@ export const ClassroomHeatmap: React.FC = () => {
             value={gradeFilter}
             onChange={(e) => setGradeFilter(e.target.value)}
             aria-label="Filter by grade"
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm text-slate-700 dark:text-slate-200"
+            className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3 py-1.5 text-sm text-[#172033] dark:text-slate-200 focus:border-[#0D9488] focus:outline-none"
           >
             <option value="all">All Grades</option>
             {[1, 2, 3, 4, 5].map((g) => (
@@ -217,7 +217,7 @@ export const ClassroomHeatmap: React.FC = () => {
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
             aria-label="Filter by class"
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm text-slate-700 dark:text-slate-200"
+            className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3 py-1.5 text-sm text-[#172033] dark:text-slate-200 focus:border-[#0D9488] focus:outline-none"
           >
             <option value="all">All Classes</option>
             {classes.map((c) => (
@@ -231,7 +231,7 @@ export const ClassroomHeatmap: React.FC = () => {
             value={languageFilter}
             onChange={(e) => setLanguageFilter(e.target.value)}
             aria-label="Filter by preferred language"
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm text-slate-700 dark:text-slate-200"
+            className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3 py-1.5 text-sm text-[#172033] dark:text-slate-200 focus:border-[#0D9488] focus:outline-none"
           >
             <option value="all">All Languages</option>
             {SUPPORTED_LANGUAGES.map((l) => (
@@ -245,7 +245,7 @@ export const ClassroomHeatmap: React.FC = () => {
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
             aria-label="Filter by reading level"
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm text-slate-700 dark:text-slate-200"
+            className="rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3 py-1.5 text-sm text-[#172033] dark:text-slate-200 focus:border-[#0D9488] focus:outline-none"
           >
             <option value="all">All Statuses</option>
             <option value="On Track">On Track (≥80%)</option>
@@ -262,9 +262,9 @@ export const ClassroomHeatmap: React.FC = () => {
               prev === 'asc' ? 'desc' : prev === 'desc' ? 'name' : 'asc'
             )
           }
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EDF2] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-[#172033] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
           <span>
             Sort:{' '}
             {sortOrder === 'asc'
@@ -277,26 +277,26 @@ export const ClassroomHeatmap: React.FC = () => {
       </div>
 
       {/* Heatmap Matrix Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div className="overflow-x-auto rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <table className="w-full min-w-[820px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <th className="px-4 py-3">Student</th>
-              <th className="px-3 py-3">Class &amp; Language</th>
-              <th className="px-3 py-3 text-center">Latest Accuracy</th>
-              <th className="px-3 py-3 text-center">Previous Accuracy</th>
-              <th className="px-3 py-3 text-center">Speed (CWPM)</th>
-              <th className="px-3 py-3 text-center">Comprehension</th>
-              <th className="px-3 py-3 text-center">Errors (Skip/Sub)</th>
-              <th className="px-4 py-3">Reading Status</th>
+            <tr className="border-b border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/60 text-xs font-medium text-[#64748B] dark:text-slate-400">
+              <th className="px-4 py-3 font-medium">Student</th>
+              <th className="px-3 py-3 font-medium">Class &amp; Language</th>
+              <th className="px-3 py-3 text-center font-medium">Latest Accuracy</th>
+              <th className="px-3 py-3 text-center font-medium">Previous Accuracy</th>
+              <th className="px-3 py-3 text-center font-medium">Speed (CWPM)</th>
+              <th className="px-3 py-3 text-center font-medium">Comprehension</th>
+              <th className="px-3 py-3 text-center font-medium">Errors (Skip/Sub)</th>
+              <th className="px-4 py-3 font-medium">Reading Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-[#E8EDF2] dark:divide-slate-800">
             {filteredRows.length === 0 ? (
               <tr>
                 <td
                   colSpan={8}
-                  className="px-4 py-10 text-center text-slate-500 dark:text-slate-400"
+                  className="px-4 py-10 text-center text-[#64748B] dark:text-slate-400"
                 >
                   No students match the selected filters.
                 </td>
@@ -305,23 +305,23 @@ export const ClassroomHeatmap: React.FC = () => {
               filteredRows.map((row) => (
                 <tr
                   key={row.student.id}
-                  className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                  className="hover:bg-[#F8FAFC]/80 dark:hover:bg-slate-800/40"
                 >
                   <td className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => openStudentProfile(row.student.id)}
-                      className="font-semibold text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer text-left"
+                      className="font-semibold text-[#172033] dark:text-slate-100 hover:text-[#0D9488] dark:hover:text-teal-400 cursor-pointer text-left"
                     >
                       {row.student.name}
                     </button>
-                    <div className="font-mono-num text-[11px] text-slate-400 dark:text-slate-500">
+                    <div className="font-mono-num text-[11px] text-[#64748B] dark:text-slate-500">
                       {row.student.studentCode}
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-xs text-slate-600 dark:text-slate-400">
-                    <div>{row.className}</div>
-                    <div className="text-[11px] text-slate-400 dark:text-slate-500">
+                  <td className="px-3 py-3 text-xs text-[#64748B] dark:text-slate-400">
+                    <div className="text-[#172033] dark:text-slate-300">{row.className}</div>
+                    <div className="text-[11px] text-[#64748B] dark:text-slate-500">
                       {row.langName}
                     </div>
                   </td>
@@ -330,14 +330,14 @@ export const ClassroomHeatmap: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openAssessmentReport(row.latest!.id)}
-                        className={`inline-block w-20 rounded-md py-1.5 font-mono-num text-xs font-bold cursor-pointer ${getCellBg(
+                        className={`inline-block w-20 rounded-lg py-1.5 font-mono-num text-xs font-semibold cursor-pointer ${getCellBg(
                           row.latest.accuracy
                         )}`}
                       >
                         {row.latest.accuracy}%
                       </button>
                     ) : (
-                      <span className="inline-block w-20 rounded-md bg-slate-100 dark:bg-slate-800 py-1.5 text-xs text-slate-400 dark:text-slate-500">
+                      <span className="inline-block w-20 rounded-lg bg-[#F8FAFC] dark:bg-slate-800 py-1.5 text-xs text-[#64748B] dark:text-slate-500">
                         —
                       </span>
                     )}
@@ -347,35 +347,35 @@ export const ClassroomHeatmap: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openAssessmentReport(row.previous!.id)}
-                        className={`inline-block w-20 rounded-md py-1.5 font-mono-num text-xs font-semibold cursor-pointer ${getCellBg(
+                        className={`inline-block w-20 rounded-lg py-1.5 font-mono-num text-xs font-semibold cursor-pointer ${getCellBg(
                           row.previous.accuracy
                         )}`}
                       >
                         {row.previous.accuracy}%
                       </button>
                     ) : (
-                      <span className="inline-block w-20 rounded-md bg-slate-50 dark:bg-slate-800/60 py-1.5 text-xs text-slate-400 dark:text-slate-500">
+                      <span className="inline-block w-20 rounded-lg bg-[#F8FAFC] dark:bg-slate-800/60 py-1.5 text-xs text-[#64748B] dark:text-slate-500">
                         —
                       </span>
                     )}
                   </td>
-                  <td className="px-3 py-3 text-center font-mono-num text-xs font-medium text-slate-800 dark:text-slate-200">
+                  <td className="px-3 py-3 text-center font-mono-num text-xs font-medium text-[#172033] dark:text-slate-200">
                     {row.latest ? `${row.latest.cwpm}` : '—'}
                   </td>
                   <td className="px-3 py-3 text-center">
                     {row.latest?.comprehensionScore !== undefined ? (
                       <span
-                        className={`inline-block w-16 rounded-md py-1 font-mono-num text-xs font-semibold ${getCellBg(
+                        className={`inline-block w-16 rounded-lg py-1 font-mono-num text-xs font-semibold ${getCellBg(
                           row.latest.comprehensionScore
                         )}`}
                       >
                         {row.latest.comprehensionScore}%
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+                      <span className="text-xs text-[#64748B] dark:text-slate-500">—</span>
                     )}
                   </td>
-                  <td className="px-3 py-3 text-center font-mono-num text-xs text-slate-600 dark:text-slate-400">
+                  <td className="px-3 py-3 text-center font-mono-num text-xs text-[#64748B] dark:text-slate-400">
                     {row.latest
                       ? `${row.latest.skippedWords} / ${row.latest.substitutedWords}`
                       : '—'}

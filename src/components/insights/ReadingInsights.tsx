@@ -139,29 +139,29 @@ export const ReadingInsights: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-[#172033] dark:text-slate-100">
           Reading Difficulty &amp; Growth Insights
         </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
           Historical trend analysis, classroom reading gap detection, and recurring word-difficulty heatmaps.
         </p>
       </div>
 
       {/* Classroom Reading Gap Detector */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <section className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="font-display text-base font-semibold text-[#172033] dark:text-slate-100">
               Classroom Reading Gap Detector
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#64748B] dark:text-slate-400">
               Patterns detected across multiple student assessments
             </p>
           </div>
           <button
             type="button"
             onClick={() => setActiveSection('practice')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D9488] dark:text-teal-400 hover:text-[#0F766E] dark:hover:text-teal-300 cursor-pointer"
           >
             <span>Assign Group Practice</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -170,22 +170,22 @@ export const ReadingInsights: React.FC = () => {
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {classroomGaps.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-[#64748B] dark:text-slate-400">
               Complete assessments across classes to surface classroom-wide reading patterns.
             </p>
           ) : (
             classroomGaps.map((gap, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4"
+                className="rounded-xl border border-[#E8EDF2] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50 p-4"
               >
-                <div className="text-xs font-medium text-teal-800 dark:text-teal-400">
+                <div className="inline-block rounded-md bg-[#EEF2FF] dark:bg-indigo-950/60 px-2 py-0.5 text-[11px] font-semibold text-[#6366F1] dark:text-indigo-300">
                   {gap.gradeLabel} Pattern
                 </div>
-                <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <div className="mt-2 text-sm font-semibold text-[#172033] dark:text-slate-100">
                   {gap.title}
                 </div>
-                <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <p className="mt-1.5 text-xs text-[#64748B] dark:text-slate-400">
                   Recommended action: {gap.recommendation}
                 </p>
               </div>
@@ -196,20 +196,20 @@ export const ReadingInsights: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Student Growth Trends */}
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 lg:col-span-6">
-          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+        <section className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:col-span-6">
+          <h2 className="font-display text-base font-semibold text-[#172033] dark:text-slate-100">
             Student Growth Trends
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
             Observed accuracy and speed changes across repeat assessments (trend-based only, not guaranteed predictions).
           </p>
 
           {growthTrends.length === 0 ? (
-            <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-6 text-sm text-[#64748B] dark:text-slate-400">
               Requires at least two assessments per student to compute growth trends.
             </p>
           ) : (
-            <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="mt-4 divide-y divide-[#E8EDF2] dark:divide-slate-800">
               {growthTrends.map((item) => {
                 const improving = item.accDelta >= 0;
                 return (
@@ -221,28 +221,28 @@ export const ReadingInsights: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openStudentProfile(item.studentId)}
-                        className="text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
+                        className="text-sm font-semibold text-[#172033] dark:text-slate-100 hover:text-[#0D9488] dark:hover:text-teal-400 cursor-pointer"
                       >
                         {item.name}
                       </button>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-[#64748B] dark:text-slate-400">
                         Grade {item.grade} · {item.firstAcc}% → {item.lastAcc}% ({item.assessmentCount} tests)
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
                       {improving ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 font-mono-num">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A] dark:text-emerald-400 font-mono-num">
                           <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
                           +{item.accDelta}%
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 font-mono-num">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#EF4444] dark:text-rose-400 font-mono-num">
                           <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
                           {item.accDelta}%
                         </span>
                       )}
-                      <span className="font-mono-num text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-mono-num text-xs text-[#64748B] dark:text-slate-400">
                         ({item.cwpmDelta >= 0 ? '+' : ''}
                         {item.cwpmDelta} CWPM)
                       </span>
@@ -255,16 +255,16 @@ export const ReadingInsights: React.FC = () => {
         </section>
 
         {/* Word-Level Difficulty Heatmap */}
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 lg:col-span-6">
-          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+        <section className="rounded-2xl border border-[#E8EDF2] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:col-span-6">
+          <h2 className="font-display text-base font-semibold text-[#172033] dark:text-slate-100">
             Word &amp; Pattern Difficulty Heatmap
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
             Words most frequently skipped or substituted across classroom reading sessions
           </p>
 
           {wordDifficultyMatrix.length === 0 ? (
-            <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-6 text-sm text-[#64748B] dark:text-slate-400">
               No difficult words logged yet.
             </p>
           ) : (
@@ -272,15 +272,15 @@ export const ReadingInsights: React.FC = () => {
               {wordDifficultyMatrix.map((w) => {
                 const heatClass =
                   w.totalErrors >= 8
-                    ? 'border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200'
+                    ? 'border-[#EF4444]/25 dark:border-rose-800/70 bg-[#FEE2E2]/60 dark:bg-rose-950/50 text-[#991B1B] dark:text-rose-200'
                     : w.totalErrors >= 4
-                      ? 'border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200'
-                      : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-slate-100';
+                      ? 'border-[#F59E0B]/30 dark:border-amber-800/70 bg-[#FEF3C7]/65 dark:bg-amber-950/50 text-[#92400E] dark:text-amber-200'
+                      : 'border-[#E8EDF2] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 text-[#172033] dark:text-slate-100';
                 return (
                   <div
                     key={w.word}
                     dir={w.language === 'ur-IN' ? 'rtl' : 'ltr'}
-                    className={`rounded-lg border p-3 ${heatClass}`}
+                    className={`rounded-xl border p-3 ${heatClass}`}
                   >
                     <div className="font-hindi text-lg font-semibold">{w.word}</div>
                     <div className="mt-1 font-mono-num text-[11px] opacity-85" dir="ltr">
